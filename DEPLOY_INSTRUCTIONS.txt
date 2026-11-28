@@ -3,7 +3,7 @@ SPICE KARAVAN V7 — VERCEL DEPLOYMENT
 The Spice Karavan team's spice-karavan-v7 project is linked to
 spicekaravan/spice-karavan-v7 on GitHub. Vercel builds production from main.
 The repository root contains the Next.js app and npm lockfile. The
-`vercel.json` file selects Next.js and uses the standard build settings.
+`vercel.json` file selects Next.js and points Vercel to its `.next` output.
 
 1. Run `npm ci` and `npm run build` from the repository root.
 2. Push a branch to generate a Vercel preview and open its deployment URL.
