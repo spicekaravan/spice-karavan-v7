@@ -18,7 +18,7 @@ export default function ConnectPage() {
       <img className="logo" src="assets/logo.png" alt="Spice Karavan — camel travelling through the dunes" />
       <div className="divider" aria-hidden="true">✦</div>
       <p className="subtitle">A Journey Through Flavour</p>
-      <nav className="links" aria-label="Connect with Spice Karavan">
+      <nav className="grid gap-[13px]" aria-label="Connect with Spice Karavan">
         <a className="link primary" href="https://www.spicekaravan.com/">Explore Our Website</a>
         <a className="link" href="https://www.instagram.com/spicekaravan/" target="_blank" rel="noopener noreferrer">Follow Us on Instagram</a>
         <a className="link" href={"mailto:" + email + "?subject=Hello%20Spice%20Karavan"}>Email Us</a>

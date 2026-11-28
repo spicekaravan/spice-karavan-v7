@@ -5,42 +5,42 @@ export const blends = [
     id: "butter",
     name: "Butter Chicken Masala",
     description: "Rich, aromatic flavour for a restaurant-style favourite.",
-    image: "assets/butter-pouch.webp",
+    image: "/assets/butter-pouch.webp",
     imageAlt: "Spice Karavan Butter Chicken Masala black resealable pouch front mockup",
   },
   {
     id: "tandoori",
     name: "Tandoori BBQ Masala",
     description: "Bold and versatile for grilling, roasting and marinades.",
-    image: "assets/tandoori-pouch.webp",
+    image: "/assets/tandoori-pouch.webp",
     imageAlt: "Spice Karavan Tandoori BBQ Masala black resealable pouch front mockup",
   },
   {
     id: "curry",
     name: "Curry Magic Masala",
     description: "Your all-purpose companion for curries and soups.",
-    image: "assets/curry-pouch.webp",
+    image: "/assets/curry-pouch.webp",
     imageAlt: "Spice Karavan Curry Magic Masala black resealable pouch front mockup",
   },
   {
     id: "chai",
     name: "Royal Chai Masala",
     description: "Warming, fragrant spices for traditional chai.",
-    image: "assets/chai-pouch.webp",
+    image: "/assets/chai-pouch.webp",
     imageAlt: "Spice Karavan Royal Chai Masala black resealable pouch front mockup",
   },
   {
     id: "chilli",
     name: tangyChilliLimeName,
     description: "A zesty finishing dust for fries, pakora, chicken and more.",
-    image: "assets/tangy-chilli-lime-pouch.webp",
+    image: "/assets/tangy-chilli-lime-pouch.webp",
     imageAlt: `Spice Karavan ${tangyChilliLimeName} black resealable pouch front mockup`,
   },
 ] as const;
 
 export type BlendId = (typeof blends)[number]["id"];
 
-type RecipeListing = {
+export type RecipeListing = {
   slug: string;
   blend: BlendId;
   tag: string;

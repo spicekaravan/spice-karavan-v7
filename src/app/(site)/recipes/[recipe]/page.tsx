@@ -8,7 +8,7 @@ import { recipeListings, tangyChilliLimeName } from "@/data/catalog";
 import { recipeDetails } from "@/data/recipes";
 import "./inspiration.css";
 
-const allRecipesHref = "../index.html#recipes";
+const allRecipesHref = "/recipes/";
 
 type Props = { params: Promise<{ recipe: string }> };
 

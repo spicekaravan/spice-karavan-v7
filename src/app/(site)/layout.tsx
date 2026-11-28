@@ -1,10 +1,7 @@
 import type { ReactNode } from "react";
+import "./site.css";
+import "./shop.css";
 
 export default function SiteLayout({ children }: { children: ReactNode }) {
-  return (
-    <>
-      <link rel="stylesheet" href="/assets/style.css" precedence="site" />
-      {children}
-    </>
-  );
+  return children;
 }

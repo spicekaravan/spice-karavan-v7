@@ -1,17 +1,28 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { useCart } from "./cart-store";
 
-export function SiteHeader({ variant }: { variant: "home" | "recipe" | "inspiration" }) {
+export function SiteHeader({ variant }: { variant: "home" | "library" | "recipe" | "inspiration" | "checkout" }) {
   const [open, setOpen] = useState(false);
+  const { count } = useCart();
   const home = variant === "home" ? "index.html" : "../index.html";
   const inspiration = variant === "inspiration";
 
   return (
     <>
-      <div className="announce">HANDCRAFTED · SMALL BATCH · HERITAGE SPICE BLENDS</div>
       <header className="wrap nav">
-        <a className="brand" href={home}><b>SPICE</b> KARAVAN</a>
+        <a className="brand" href={home}>
+          <img className="brand-logo" src="/assets/spice-karavan-camel.svg" width={750} height={591} alt="" />
+          <img
+            className="brand-wordmark"
+            src="/assets/logov.svg"
+            width={960}
+            height={184}
+            alt="Spice Karavan"
+          />
+        </a>
         {!inspiration && (
           <button
             aria-controls="main-navigation"
@@ -29,16 +40,19 @@ export function SiteHeader({ variant }: { variant: "home" | "recipe" | "inspirat
           style={inspiration ? { display: "flex" } : undefined}
         >
           <a href={home + "#blends"}>Our Blends</a>
-          <a href={home + "#recipes"}>Recipes</a>
+          <a href="/recipes/" aria-current={variant === "library" ? "page" : undefined}>Recipes</a>
           {inspiration ? (
-            <a href="../connect/">Connect</a>
+            <a href="../connect/">Contact</a>
           ) : (
             <>
               <a href={home + "#story"}>Our Story</a>
               <a href={home + "#where"}>Where to Buy</a>
-              {variant === "home" && <a href="/connect/">Connect</a>}
+              {(variant === "home" || variant === "library") && <a href="/connect/">Contact</a>}
             </>
           )}
+          <Link href="/checkout/" aria-current={variant === "checkout" ? "page" : undefined}>
+            {count > 0 ? `Cart (${count})` : "Cart"}
+          </Link>
         </nav>
       </header>
     </>

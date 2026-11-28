@@ -1,0 +1,10 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@media (max-width: 760px) {
+  :root {
+    --mobile-gutter-extra: 12px;
+    --mobile-gutter: calc(clamp(18px, 4vw, 40px) + var(--mobile-gutter-extra));
+  }
+}

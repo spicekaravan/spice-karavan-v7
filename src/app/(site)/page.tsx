@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { HomeRecipeSections } from "@/components/home-recipe-sections";
+import { MarketHours } from "@/components/market-hours";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 
@@ -18,57 +19,72 @@ export default function HomePage() {
       <main>
         <section className="hero" id="home">
           <div className="wrap hero-grid">
-            <div>
-              <div className="eyebrow">Welcome to Spice Karavan</div>
+            <div className="hero-logo">
+              <div className="hero-illustration">
+                <picture className="block">
+                  <source media="(prefers-reduced-motion: reduce)" srcSet="/image.svg" />
+                  <img alt="Camel with an ornate red saddle against a golden sun" fetchPriority="high" src="/assets/hero-sunrise.svg" width={1536} height={689} />
+                </picture>
+                <img alt="" className="hero-breeze" decoding="async" src="/assets/hero-breeze.svg" width={730} height={305} />
+              </div>
+              <div className="eyebrow hero-welcome">Welcome to Spice Karavan</div>
+              <div className="hero-wordmark">
+                <img alt="Spice Karavan. Handcrafted, small batch, heritage spice blends." src="/assets/logo.png" width={1536} height={1024} />
+              </div>
+            </div>
+            <div className="hero-copy">
               <h1>A journey in <em>every pinch.</em></h1>
-              <p className="muted">Inspired by the rich traditions of spice routes and home kitchens, our handcrafted blends bring heritage flavour to everyday cooking — without the guesswork.</p>
-              <div className="buttons">
+              <p className="muted">Inspired by the rich traditions of spice routes and home kitchens, our handcrafted blends bring heritage flavour to everyday cooking.</p>
+              <div className="buttons justify-center">
                 <a className="btn" href="#blends">Discover our blends</a>
                 <a className="btn alt" href="#recipes">Cook with us →</a>
               </div>
             </div>
-            <div>
-              <img alt="Spice Karavan camel with ornate red saddle and golden sun" src="assets/logo.png" />
-            </div>
           </div>
         </section>
-        <div className="stripe">NO FILLERS &nbsp; · &nbsp; NO ADDED MSG &nbsp; · &nbsp; RECIPES ALWAYS FREE</div>
         <HomeRecipeSections>
-          <section className="section holiday">
-            <div className="wrap holiday-grid">
-              <div>
-                <div className="eyebrow">From our winter kitchen</div>
-                <h2>A little warmth for winter.</h2>
-                <p>Christmas dinners, warming soups, and roasted winter vegetables. Our spices belong in more than one kind of kitchen.</p>
-                <a className="btn" href="#recipes">Explore winter recipes →</a>
+          <section className="section story" id="story">
+            <div className="wrap">
+              <div className="section-title">
+                <div className="eyebrow">Our story</div>
+                <h2>
+                  A love for spices<br />
+                  A belief in authenticity
+                </h2>
               </div>
-              <div className="holiday-panel">
-                <div className="eyebrow">Seasonal favourites</div>
-                <h3>Seasonal recipes to savour.</h3>
-                <a href="recipes/holiday-butter-turkey.html">🦃 Holiday Butter Turkey →</a>
-                <a href="recipes/curried-butternut-squash-soup.html">🥣 Curried Butternut Squash Soup →</a>
-                <a href="recipes/tandoori-root-vegetables.html">🥕 Tandoori Winter Root Vegetables →</a>
-                <p className="muted" style={{ fontSize: 12 }}>Complete starter recipes with adjustable measurements.</p>
+              <div className="story-copy">
+                <p>Spice Karavan grew from a love for home cooking and an appreciation for how the right blend of spices can transform an everyday meal.</p>
+                <p>We wanted to create something that stayed true to what spices should be full of flavour, thoughtfully blended and free from unnecessary ingredients. That's why we create our own custom spice blends.</p>
+                <p>We also believe that good food is meant to be shared, and so is the knowledge behind it. Our recipes will always be free, giving everyone the opportunity to explore new flavours, experiment in the kitchen and create something of their own.</p>
+                <p>For us, it's about keeping good food honest, simple and accessible.</p>
+                <div className="story-spices story-spices-left" aria-hidden="true">
+                  <img alt="" className="story-spice-cardamom" loading="lazy" src="/assets/story/cardamom.webp" width={340} height={215} />
+                  <img alt="" className="story-spice-clove" loading="lazy" src="/assets/story/clove.webp" width={300} height={217} />
+                  <img alt="" className="story-spice-open-cardamom" loading="lazy" src="/assets/story/open-cardamom.webp" width={340} height={219} />
+                  <img alt="" className="story-spice-cumin" loading="lazy" src="/assets/story/cumin-seed.webp" width={116} height={63} />
+                  <img alt="" className="story-spice-coriander" loading="lazy" src="/assets/story/coriander-seed.webp" width={92} height={87} />
+                </div>
+                <div className="story-spices story-spices-right" aria-hidden="true">
+                  <img alt="" className="story-spice-anise" loading="lazy" src="/assets/story/star-anise.webp" width={470} height={450} />
+                  <img alt="" className="story-spice-cinnamon" loading="lazy" src="/assets/story/cinnamon.webp" width={470} height={152} />
+                  <img alt="" className="story-spice-cumin" loading="lazy" src="/assets/story/cumin-seed.webp" width={116} height={63} />
+                  <img alt="" className="story-spice-coriander" loading="lazy" src="/assets/story/coriander-seed.webp" width={92} height={87} />
+                  <img alt="" className="story-spice-coriander story-spice-coriander-small" loading="lazy" src="/assets/story/coriander-seed.webp" width={92} height={87} />
+                </div>
               </div>
             </div>
           </section>
         </HomeRecipeSections>
-        <section className="section story" id="story">
-          <div className="wrap storygrid">
-            <img alt="Spice Karavan heritage camel logo" loading="lazy" src="assets/logo.png" />
-            <div>
-              <div className="eyebrow">Our story</div>
-              <h2>Rooted in heritage. Made for your table.</h2>
-              <p>Spice Karavan celebrates flavour passed through generations and shared across kitchens. Our mission is simple: distinctive blends, straightforward instructions and room to experiment.</p>
-              <p>Every blend connects you to practical, free recipes—because great flavour deserves great guidance.</p>
-            </div>
-          </div>
-        </section>
         <section className="section where" id="where">
           <div className="wrap">
-            <div className="eyebrow" style={{ color: "#e9b46d" }}>Where to buy</div>
-            <h2>Find the Karavan.</h2>
-            <p>We're preparing for our first farmers' markets in the Calgary region. Confirmed locations and dates will appear here when announced.</p>
+            <div className="eyebrow">Where to buy</div>
+            <h2>Annual Christmas Market</h2>
+            <p>Shop our spice blends at the farmers’ market.</p>
+            <MarketHours />
+            <p className="market-venue">
+              <strong>Strathmore Motor Products Sports Centre</strong><br />
+              1150 Edgeview Road, Strathmore, AB
+            </p>
           </div>
         </section>
       </main>
