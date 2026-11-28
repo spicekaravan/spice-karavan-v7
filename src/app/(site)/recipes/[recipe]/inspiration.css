@@ -1,0 +1,26 @@
+.recipe-detail {
+  max-width: 790px;
+  margin: 55px auto;
+  padding: 0 24px 80px;
+}
+
+.recipe-detail h1 {
+  font-size: clamp(34px,5vw,56px);
+}
+
+.recipe-detail li {
+  margin: 12px 0;
+  line-height: 1.7;
+}
+
+.note {
+  background: #f7e9d9;
+  padding: 16px;
+  border-left: 3px solid #981b2b;
+}
+
+@media print {
+  header,.announce,.buttons {
+    display: none!important;
+  }
+}

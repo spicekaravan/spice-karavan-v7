@@ -1,0 +1,140 @@
+export const tangyChilliLimeName = "Tangy chilli lime";
+
+export const blends = [
+  {
+    id: "butter",
+    name: "Butter Chicken Masala",
+    description: "Rich, aromatic flavour for a restaurant-style favourite.",
+    image: "assets/butter-pouch.webp",
+    imageAlt: "Spice Karavan Butter Chicken Masala black resealable pouch front mockup",
+  },
+  {
+    id: "tandoori",
+    name: "Tandoori BBQ Masala",
+    description: "Bold and versatile for grilling, roasting and marinades.",
+    image: "assets/tandoori-pouch.webp",
+    imageAlt: "Spice Karavan Tandoori BBQ Masala black resealable pouch front mockup",
+  },
+  {
+    id: "curry",
+    name: "Curry Magic Masala",
+    description: "Your all-purpose companion for curries and soups.",
+    image: "assets/curry-pouch.webp",
+    imageAlt: "Spice Karavan Curry Magic Masala black resealable pouch front mockup",
+  },
+  {
+    id: "chai",
+    name: "Royal Chai Masala",
+    description: "Warming, fragrant spices for traditional chai.",
+    image: "assets/chai-pouch.webp",
+    imageAlt: "Spice Karavan Royal Chai Masala black resealable pouch front mockup",
+  },
+  {
+    id: "chilli",
+    name: tangyChilliLimeName,
+    description: "A zesty finishing dust for fries, pakora, chicken and more.",
+    image: "assets/tangy-chilli-lime-pouch.webp",
+    imageAlt: `Spice Karavan ${tangyChilliLimeName} black resealable pouch front mockup`,
+  },
+] as const;
+
+export type BlendId = (typeof blends)[number]["id"];
+
+type RecipeListing = {
+  slug: string;
+  blend: BlendId;
+  tag: string;
+  title: string;
+  description: string;
+};
+
+export const recipeListings = [
+  {
+    slug: "classic-butter-chicken",
+    blend: "butter",
+    tag: "Signature · Butter Chicken Masala",
+    title: "Classic Butter Chicken",
+    description: "Tender chicken in a creamy tomato sauce.",
+  },
+  {
+    slug: "butter-chicken-mac-cheese",
+    blend: "butter",
+    tag: "Creative · Butter Chicken Masala",
+    title: "Butter Chicken Mac & Cheese",
+    description: "A creamy pasta twist on a classic.",
+  },
+  {
+    slug: "holiday-butter-turkey",
+    blend: "butter",
+    tag: "Holiday favourite · Butter Chicken Masala",
+    title: "Holiday Butter Turkey",
+    description: "A festive butter-masala turkey skillet.",
+  },
+  {
+    slug: "tandoori-oven-chicken",
+    blend: "tandoori",
+    tag: "Oven friendly · Tandoori BBQ Masala",
+    title: "Oven-Roasted Tandoori Chicken",
+    description: "Tandoori flavour without a tandoor.",
+  },
+  {
+    slug: "tandoori-root-vegetables",
+    blend: "tandoori",
+    tag: "Winter kitchen · Tandoori BBQ Masala",
+    title: "Tandoori Winter Root Vegetables",
+    description: "Caramelized carrots, potatoes and parsnips.",
+  },
+  {
+    slug: "everyday-vegetable-curry",
+    blend: "curry",
+    tag: "Weeknight · Curry Magic Masala",
+    title: "Everyday Vegetable Curry",
+    description: "A versatile vegetable curry for everyday cooking.",
+  },
+  {
+    slug: "curried-butternut-squash-soup",
+    blend: "curry",
+    tag: "Winter favourite · Curry Magic Masala",
+    title: "Curried Butternut Squash Soup",
+    description: "Velvety roasted squash soup with gentle warming spice.",
+  },
+  {
+    slug: "royal-masala-chai",
+    blend: "chai",
+    tag: "Classic · Royal Chai Masala",
+    title: "Royal Masala Chai",
+    description: "A warming spiced cup made in one saucepan.",
+  },
+  {
+    slug: "iced-royal-chai",
+    blend: "chai",
+    tag: "Creative · Royal Chai Masala",
+    title: "Iced Royal Chai",
+    description: "A cool, fragrant spiced tea.",
+  },
+  {
+    slug: "chilli-lime-fries",
+    blend: "chilli",
+    tag: `Finishing spice · ${tangyChilliLimeName}`,
+    title: "Chilli Lime Fries",
+    description: "Crispy fries tossed in bright, tangy spice.",
+  },
+  {
+    slug: "chilli-lime-pakora",
+    blend: "chilli",
+    tag: `Finishing spice · ${tangyChilliLimeName}`,
+    title: "Chilli Lime Pakora",
+    description: "Golden pakora with a zesty finishing dust.",
+  },
+  {
+    slug: "chilli-lime-chicken",
+    blend: "chilli",
+    tag: `Finishing spice · ${tangyChilliLimeName}`,
+    title: "Chilli Lime Chicken",
+    description: "Juicy chicken finished with citrusy heat.",
+  },
+] as const satisfies readonly RecipeListing[];
+
+export type RecipeSlug = (typeof recipeListings)[number]["slug"];
+
+export const recipeLinkText = "View full recipe & measurements →";

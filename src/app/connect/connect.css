@@ -1,0 +1,140 @@
+:root {
+  --burgundy: #8e1c2c;
+  --brown: #48251d;
+  --gold: #b58b42;
+  --ivory: #f6f0e6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  background: radial-gradient(ellipse at 50% 10%,#fffaf0 0%,var(--ivory) 65%,#e9dcc8 100%);
+  color: var(--brown);
+  font-family: Georgia,'Times New Roman',serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 32px 18px;
+}
+
+.card {
+  width: min(100%,460px);
+  text-align: center;
+  padding: 30px 24px 36px;
+  border: 1px solid #d5bc8d;
+  background: #fffaf0b8;
+  box-shadow: 0 18px 60px #4b2a1b16;
+  position: relative;
+}
+
+.card:before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 1px solid #e4d1b0;
+  pointer-events: none;
+}
+
+.logo {
+  width: min(100%,310px);
+  height: auto;
+  display: block;
+  margin: 0 auto 6px;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: var(--gold);
+  margin: 0 4px 14px;
+}
+
+.divider:before,.divider:after {
+  content: "";
+  height: 1px;
+  background: #c9a46a;
+  flex: 1;
+}
+
+.subtitle {
+  font-size: 17px;
+  font-style: italic;
+  margin: 0 0 27px;
+  line-height: 1.5;
+}
+
+.links {
+  display: grid;
+  gap: 13px;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 59px;
+  padding: 13px 15px;
+  border: 1px solid var(--burgundy);
+  color: var(--burgundy);
+  text-decoration: none;
+  font-family: Arial,sans-serif;
+  font-weight: 650;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+  font-size: 13px;
+  background: #fffaf5;
+  transition: background .15s,color .15s;
+}
+
+.link.primary,.link:hover,.link:focus-visible {
+  background: var(--burgundy);
+  color: white;
+}
+
+.link:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.small {
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 9px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.footer {
+  margin: 31px 0 0;
+  color: #6b4536;
+  font-size: 12px;
+  letter-spacing: .045em;
+  line-height: 1.7;
+}
+
+@media(max-width:400px) {
+  .card {
+    padding: 22px 18px 28px;
+  }
+  .subtitle {
+    font-size: 15px;
+  }
+  .link {
+    font-size: 12px;
+  }
+}
+
+button.link {
+  width: 100%;
+  cursor: pointer;
+  font: 650 13px Arial,sans-serif;
+  letter-spacing: .075em;
+}
+
+.small {
+  margin-top: 0;
+}

@@ -1,19 +1,15 @@
 SPICE KARAVAN V7 — VERCEL DEPLOYMENT
 
-1. In a terminal, open the spice-karavan-v7 folder that contains vercel.json,
-   index.html, assets/, recipes/, and connect/.
-2. Sign in with `npx vercel login` if the CLI asks for a Vercel account.
-3. Run `npx vercel deploy` for a preview. At the prompts, select the Spice
-   Karavan team and link its existing project, or create it on that team
-   if this is the first deployment.
-4. Open the preview URL and check the home page, /connect/, recipe links,
-   recipe search and filters, serving-size controls, and mobile menu.
-5. Run `npx vercel deploy --prod` to publish the verified site.
+The Spice Karavan team's spice-karavan-v7 project is linked to
+spicekaravan/spice-karavan-v7 on GitHub. Vercel builds production from main.
+The repository root contains the Next.js app and npm lockfile. The
+`vercel.json` file selects Next.js and uses the standard build settings.
 
-The vercel.json file sets the framework preset to Other, skips dependency
-installation and builds, and serves files from the project root.
+1. Run `npm ci` and `npm run build` from the repository root.
+2. Push a branch to generate a Vercel preview and open its deployment URL.
+3. Check the home page, /connect/, /recipes/*.html, recipe search and filters,
+   serving-size and measurement controls, printing, and mobile navigation.
+4. Merge the verified branch into main for the production deployment.
 
-To move the existing domain, add spicekaravan.com and www.spicekaravan.com in
-the Vercel project's Domains settings. Use the DNS records shown for that
-project at the current DNS provider. Keep the Netlify deployment available
-until both addresses serve the site over HTTPS through Vercel.
+Manage spicekaravan.com and www.spicekaravan.com under the existing project's
+Domains settings.
