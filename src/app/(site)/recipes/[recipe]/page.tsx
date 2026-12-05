@@ -66,18 +66,52 @@ export default async function RecipePage({ params }: Props) {
         <a className="back" href={allRecipesHref}>← All recipes</a>
         <div className="eyebrow" style={{ marginTop: 30 }}>{recipe.eyebrow}</div>
         <h1>{title}</h1>
-        <p className="muted">{recipe.description}</p>
+        <p className="muted">
+          {recipe.descriptionLead && <><strong>{recipe.descriptionLead}</strong>{" "}</>}
+          {recipe.description}
+        </p>
         <div className="recipe-panel">
-          <ScalableIngredients
-            baseQuantity={recipe.baseQuantity}
-            quantityName={recipe.quantityName}
-            ingredients={recipe.ingredients}
-          />
+          {recipe.kind === "fixed" ? (
+            <>
+              <PrintRecipeButton className="btn printbutton" />
+              <h2 id="ingredients">Ingredients</h2>
+              <table className="ingredient-table" aria-labelledby="ingredients">
+                <thead>
+                  <tr>
+                    <th scope="col">Ingredient</th>
+                    <th scope="col">Weight</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {recipe.ingredients.map(([label, weight]) => (
+                    <tr key={label}>
+                      <th scope="row">{label}</th>
+                      <td>{weight}</td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <th scope="row">Total</th>
+                    <td>{recipe.totalWeight}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </>
+          ) : (
+            <ScalableIngredients
+              baseQuantity={recipe.baseQuantity}
+              quantityName={recipe.quantityName}
+              ingredients={recipe.ingredients}
+            />
+          )}
           <h2>Method</h2>
           <ol className="steps">
-            {recipe.steps.map(step => <li key={step}>{step}</li>)}
+            {recipe.steps.map(step => {
+              const [before, emphasis, after] = typeof step === "string" ? [step] : step;
+              return <li key={before}>{before}{emphasis && <strong>{emphasis}</strong>}{after}</li>;
+            })}
           </ol>
-          <p className="caution">Development recipe — quantities are practical starting points, not yet kitchen-tested with the final Spice Karavan blend. Masala strength and salt content can vary; taste and adjust. Kitchen spoon conversions are approximate, particularly for ground spices; a scale is best.</p>
           <a className="back" href={allRecipesHref}>← Back to all recipes</a>
         </div>
       </main>

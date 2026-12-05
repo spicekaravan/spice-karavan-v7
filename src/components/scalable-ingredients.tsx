@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import type { ScalableRecipe } from "@/data/recipes";
+import { Fragment, useState } from "react";
+import type { IngredientUnit, ScalableRecipe } from "@/data/recipes";
 import { PrintRecipeButton } from "./print-recipe-button";
 
 type RecipeUnits = "metric" | "kitchen";
@@ -10,8 +10,8 @@ function formatNumber(amount: number) {
   return (Math.round(amount * 10) / 10).toLocaleString("en-CA", { maximumFractionDigits: 1 });
 }
 
-function formatAmount(amount: number, unit: "g" | "ml", units: RecipeUnits) {
-  if (units === "metric" || unit === "g") {
+function formatAmount(amount: number, unit: IngredientUnit, units: RecipeUnits) {
+  if (units === "metric" || unit !== "ml") {
     return formatNumber(amount) + " " + unit;
   }
   if (amount >= 15) {
@@ -27,6 +27,7 @@ export function ScalableIngredients({ baseQuantity, quantityName, ingredients }:
   const [units, setUnits] = useState<RecipeUnits>("metric");
   const scaled = quantity / baseQuantity;
   const factor = Number.isFinite(scaled) && scaled > 0 ? scaled : 1;
+  const groups = "groups" in ingredients ? ingredients.groups : [{ heading: null, items: ingredients }];
 
   return (
     <>
@@ -59,15 +60,25 @@ export function ScalableIngredients({ baseQuantity, quantityName, ingredients }:
       <p className="muted" style={{ fontSize: 12 }}>
         {`Base recipe: ${baseQuantity} g ${quantityName}. All ingredients scale proportionally; cooking time may change with batch size.`}
       </p>
-      <h2>Ingredients</h2>
-      <ul id="ingredients" className="ingredient-list">
-        {ingredients.map(([amount, unit, label]) => (
-          <li key={label}>
-            <strong>{formatAmount(amount * factor, unit, units)}</strong>
-            <span>{label}</span>
-          </li>
-        ))}
-      </ul>
+      <h2 id="ingredients">Ingredients</h2>
+      {groups.map(({ heading, items }) => (
+        <Fragment key={heading ?? "ingredients"}>
+          {heading && <h3>{heading}</h3>}
+          <ul className="ingredient-list">
+            {items.map(item => {
+              if (typeof item === "string") return <li key={item}>{item}</li>;
+
+              const [amount, unit, label] = item;
+              return (
+                <li key={label}>
+                  <strong>{formatAmount(amount * factor, unit, units)}</strong>
+                  <span>{label}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </Fragment>
+      ))}
     </>
   );
 }

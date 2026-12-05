@@ -27,16 +27,16 @@ export function BlendCollection() {
           <div className="section-title">
             <div className="eyebrow">Our collection</div>
             <h2>Our signature spice blends</h2>
-            <p className="muted">Five thoughtfully crafted blends for everyday cooking, grilling, chai and flavour-packed finishing.</p>
+            <p className="muted">Spice blends for everyday cooking, grilling, finishing and warming drinks.</p>
             <ul aria-label="Collection highlights" className="blend-highlights" role="list">
               <li>No fillers</li>
               <li>No added MSG</li>
               <li>Recipes always free</li>
             </ul>
           </div>
-          <div className="grid4 grid5">
+          <div className="blend-grid">
             {blends.map(product => (
-              <article className="product" key={product.id}>
+              <article className="product" data-blend={product.id} key={product.id}>
                 <div className="photo">
                   <img alt={product.imageAlt} decoding="async" loading="lazy" src={product.image} />
                 </div>
@@ -65,7 +65,7 @@ export function BlendCollection() {
               </article>
             ))}
           </div>
-          <p className="muted text-[12px]">Packaging images &amp; labels may vary.</p>
+          <p className="muted text-[12px]">Pouch images and final labels may vary.</p>
         </div>
       </section>
       <dialog

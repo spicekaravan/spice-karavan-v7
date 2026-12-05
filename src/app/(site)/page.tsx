@@ -78,12 +78,15 @@ export default function HomePage() {
         <section className="section where" id="where">
           <div className="wrap">
             <div className="eyebrow">Where to buy</div>
-            <h2>Annual Christmas Market</h2>
-            <p>Shop our spice blends at the farmers’ market.</p>
+            <h2>FACE Winter Market 2026</h2>
+            <p>
+              <strong className="text-white">When</strong><br />
+              <time dateTime="2026-12-13">Sun, Dec 13, 2026</time>
+            </p>
             <MarketHours />
             <p className="market-venue">
-              <strong>Strathmore Motor Products Sports Centre</strong><br />
-              1150 Edgeview Road, Strathmore, AB
+              <strong>Where</strong><br />
+              #140, 6046 12th Street SE · Calgary
             </p>
           </div>
         </section>

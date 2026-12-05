@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { blends, recipeLinkText, recipeListings, type BlendId } from "@/data/catalog";
+import { recipeBlends, recipeLinkText, recipeListings, type BlendId } from "@/data/catalog";
 import { RecipeGrid } from "./recipe-grid";
 
 type BlendFilter = BlendId | "all";
@@ -33,7 +33,7 @@ export function RecipeLibrary({ initialBlend }: { initialBlend: BlendFilter }) {
           onChange={event => setBlend(event.currentTarget.value as BlendFilter)}
         >
           <option value="all">All blends</option>
-          {blends.map(product => <option key={product.id} value={product.id}>{product.name}</option>)}
+          {recipeBlends.map(product => <option key={product.id} value={product.id}>{product.name}</option>)}
         </select>
       </div>
       <RecipeGrid recipes={recipes} heading="h2" />

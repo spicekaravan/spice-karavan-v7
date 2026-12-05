@@ -10,8 +10,8 @@ export function SiteFooter({ recipe = false }: { recipe?: boolean }) {
           Alberta, Canada · Recipes always free<br />
           <small>
             {recipe
-              ? "Product images show display concepts; launch packaging will be 100 g pouches."
-              : "Our product images are packaging concepts."}
+              ? "Product images show packaging concepts. Pouch weights vary by blend."
+              : "Pouch images are packaging concepts."}
           </small>
         </div>
       </div>

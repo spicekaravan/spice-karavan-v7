@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { blends, recipeListings, type RecipeSlug } from "@/data/catalog";
 import { BlendCollection } from "./blend-collection";
+import { RecipeGrid } from "./recipe-grid";
 
 const featuredRecipeSlugs = new Set<RecipeSlug>([
   "classic-butter-chicken",
@@ -15,6 +16,7 @@ const winterRecipeSlugs = new Set<RecipeSlug>([
 
 const featuredRecipes = recipeListings.filter(recipe => featuredRecipeSlugs.has(recipe.slug));
 const winterRecipes = recipeListings.filter(recipe => winterRecipeSlugs.has(recipe.slug));
+const goldenMilkRecipes = recipeListings.filter(recipe => recipe.blend === "heritage-golden-milk");
 
 export function HomeRecipeSections({ children }: { children: ReactNode }) {
   return (
@@ -61,6 +63,11 @@ export function HomeRecipeSections({ children }: { children: ReactNode }) {
                 </li>
               ))}
             </ul>
+          </section>
+          <section id="golden-milk-recipes" className="golden-milk-recipes" aria-labelledby="golden-milk-recipes-title">
+            <h3 id="golden-milk-recipes-title">Heritage Golden Milk</h3>
+            <p className="muted">Hot &amp; Iced Latte Preparation</p>
+            <RecipeGrid recipes={goldenMilkRecipes} heading="h4" />
           </section>
           <div className="mt-[24px] flex justify-center">
             <a className="btn alt" href="/recipes/">View all recipes</a>

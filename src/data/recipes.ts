@@ -1,15 +1,26 @@
 import { tangyChilliLimeName, type RecipeSlug } from "./catalog";
 
-type Ingredient = readonly [amount: number, unit: "g" | "ml", label: string];
+export type IngredientUnit = "g" | "ml" | "tbsp";
+
+type Ingredient = string | readonly [amount: number, unit: IngredientUnit, label: string];
+type IngredientGroup = { heading: string; items: readonly Ingredient[] };
+type RecipeStep = string | readonly [before: string, emphasis: string, after: string];
 
 export type ScalableRecipe = {
   kind: "scalable";
   eyebrow: string;
+  descriptionLead?: string;
   description: string;
   baseQuantity: number;
   quantityName: string;
-  ingredients: readonly Ingredient[];
-  steps: readonly string[];
+  ingredients: readonly Ingredient[] | { groups: readonly IngredientGroup[] };
+  steps: readonly RecipeStep[];
+};
+
+type FixedRecipe = Pick<ScalableRecipe, "eyebrow" | "descriptionLead" | "description" | "steps"> & {
+  kind: "fixed";
+  ingredients: readonly (readonly [label: string, weight: string])[];
+  totalWeight: string;
 };
 
 export type InspirationRecipe = {
@@ -19,29 +30,47 @@ export type InspirationRecipe = {
   method: string;
 };
 
-export const recipeDetails: Record<RecipeSlug, ScalableRecipe | InspirationRecipe> = {
+export const recipeDetails: Record<RecipeSlug, ScalableRecipe | FixedRecipe | InspirationRecipe> = {
   "classic-butter-chicken": {
     kind: "scalable",
     eyebrow: "Signature · Butter Masala",
-    description: "Tender chicken in a creamy tomato sauce.",
+    descriptionLead: "A two-blend signature:",
+    description: "charred chicken seasoned with Spice Karavan Tandoori BBQ Masala, finished in a smooth tomato and cream sauce built with Spice Karavan Butter Chicken Masala. The chicken gets its own flavour before it meets the sauce.",
     baseQuantity: 500,
     quantityName: "chicken",
-    ingredients: [
-      [500, "g", "boneless chicken, cubed"],
-      [250, "g", "tomato passata"],
-      [100, "ml", "cooking cream"],
-      [60, "g", "onion, finely chopped"],
-      [20, "g", "butter"],
-      [15, "g", "Butter Chicken Masala"],
-      [10, "g", "ginger-garlic paste"],
-      [40, "ml", "water"],
-    ],
+    ingredients: {
+      groups: [
+        {
+          heading: "For the chicken",
+          items: [
+            [500, "g", "boneless chicken thighs, cut into bite-size pieces"],
+            [80, "g", "plain yogurt"],
+            [15, "g", "Spice Karavan Tandoori BBQ Masala"],
+            [1, "tbsp", "neutral oil"],
+          ],
+        },
+        {
+          heading: "For the sauce",
+          items: [
+            [25, "g", "butter"],
+            [100, "g", "onion, finely chopped"],
+            [10, "g", "ginger-garlic paste"],
+            [15, "g", "Spice Karavan Butter Chicken Masala"],
+            [200, "g", "tomato passata"],
+            [60, "ml", "water"],
+            [100, "ml", "cooking cream"],
+            "salt according to taste",
+          ],
+        },
+      ],
+    },
     steps: [
-      "Melt butter in a skillet over medium heat and soften the onion for 5 minutes.",
-      "Add ginger-garlic paste and cook for 1 minute. Stir in the masala for 20 seconds.",
-      "Add passata and water; simmer 8 minutes.",
-      "Add chicken and simmer gently until cooked through (74°C / 165°F at the centre), about 12–16 minutes depending on size.",
-      "Stir in cream, warm through for 2 minutes, and taste for salt. Serve with rice.",
+      "Mix the chicken with the yogurt, Tandoori BBQ Masala and oil. Leave for 20 minutes while you prepare the sauce.",
+      "Melt half the butter in a large pan over medium-high heat. Add the chicken in a single layer and brown it well, turning as needed. It doesn’t need to cook through yet. Transfer to a plate.",
+      "Add the remaining butter and onion to the pan. Cook for 5–6 minutes until soft and lightly golden. Stir in the ginger-garlic paste and cook for 1 minute.",
+      "Lower the heat. Stir in the Butter Chicken Masala and water. Cook for 20 seconds. Add the passata and salt. Simmer for 8–10 minutes, stirring occasionally.",
+      ["For a smooth sauce, blend it carefully, then return it to the pan. Add the chicken and any juices. Simmer gently until the chicken reaches ", "74°C", " at the centre."],
+      "Stir in the cream and warm through for 1–2 minutes. Serve with rice or naan.",
     ],
   },
   "butter-chicken-mac-cheese": {
@@ -251,5 +280,43 @@ export const recipeDetails: Record<RecipeSlug, ScalableRecipe | InspirationRecip
       "Salt, if needed",
     ],
     method: `Cook chicken thoroughly to a safe internal temperature of 74°C (165°F). Sprinkle with ${tangyChilliLimeName} after cooking, toss and serve with fresh lime.`,
+  },
+  "hot-golden-milk": {
+    kind: "fixed",
+    eyebrow: "Heritage Golden Milk",
+    description: "A gently simmered turmeric milk latte, frothed and served warm.",
+    ingredients: [
+      ["Whole milk (3.25%)", "250 g"],
+      ["Heritage Golden Milk blend", "2.50 g"],
+      ["White sugar", "12 g"],
+    ],
+    totalWeight: "264.50 g",
+    steps: [
+      "Mix the spice blend and sugar with 30 g of milk to form a smooth paste.",
+      "Add the remaining 220 g of milk.",
+      "Gently simmer for 2–3 minutes while whisking.",
+      "Froth and serve warm.",
+    ],
+  },
+  "iced-golden-milk": {
+    kind: "fixed",
+    eyebrow: "Heritage Golden Milk",
+    description: "A chilled turmeric milk latte with a frothy finish, poured over ice.",
+    ingredients: [
+      ["Cold whole milk (3.25%)", "220 g"],
+      ["Heritage Golden Milk blend", "3 g"],
+      ["White sugar", "15 g"],
+      ["Hot water", "30 g"],
+      ["Ice cubes", "80 g"],
+    ],
+    totalWeight: "348 g",
+    steps: [
+      "Combine 3 g of spice blend and 15 g of sugar.",
+      "Add 30 g of hot water.",
+      "Whisk thoroughly and allow to infuse for 3–5 minutes.",
+      "Add 220 g of cold milk.",
+      "Mix using a handheld milk frother.",
+      "Pour over 80 g of ice and serve.",
+    ],
   },
 };

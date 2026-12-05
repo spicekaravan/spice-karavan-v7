@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { RecipeLibrary } from "@/components/recipe-library";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { blends } from "@/data/catalog";
+import { recipeBlends } from "@/data/catalog";
 
 export const metadata: Metadata = {
   title: "Recipes | Spice Karavan",
@@ -13,7 +13,7 @@ type Props = { searchParams: Promise<{ blend?: string | string[] }> };
 
 export default async function RecipesPage({ searchParams }: Props) {
   const { blend } = await searchParams;
-  const initialBlend = blends.find(product => product.id === blend)?.id ?? "all";
+  const initialBlend = recipeBlends.find(product => product.id === blend)?.id ?? "all";
 
   return (
     <>

@@ -36,6 +36,13 @@ export const blends = [
     image: "/assets/tangy-chilli-lime-pouch.webp",
     imageAlt: `Spice Karavan ${tangyChilliLimeName} black resealable pouch front mockup`,
   },
+  {
+    id: "heritage-golden-milk",
+    name: "Heritage Golden Milk",
+    description: "Tradtional Turmeric Milk spice blend for Hot & Cold Milk",
+    image: "/assets/heritage-golden-milk-pouch.webp",
+    imageAlt: "Spice Karavan Heritage Golden Milk black resealable pouch with golden-yellow turmeric blend visible through the window",
+  },
 ] as const;
 
 export type BlendId = (typeof blends)[number]["id"];
@@ -53,8 +60,8 @@ export const recipeListings = [
     slug: "classic-butter-chicken",
     blend: "butter",
     tag: "Signature · Butter Chicken Masala",
-    title: "Classic Butter Chicken",
-    description: "Tender chicken in a creamy tomato sauce.",
+    title: "Spice Karavan Tandoori Butter Chicken",
+    description: "Charred tandoori chicken in a smooth tomato and cream sauce.",
   },
   {
     slug: "butter-chicken-mac-cheese",
@@ -133,7 +140,24 @@ export const recipeListings = [
     title: "Chilli Lime Chicken",
     description: "Juicy chicken finished with citrusy heat.",
   },
+  {
+    slug: "hot-golden-milk",
+    blend: "heritage-golden-milk",
+    tag: "Hot latte · Heritage Golden Milk",
+    title: "Hot Golden Milk",
+    description: "A gently simmered turmeric milk latte, frothed and served warm.",
+  },
+  {
+    slug: "iced-golden-milk",
+    blend: "heritage-golden-milk",
+    tag: "Iced latte · Heritage Golden Milk",
+    title: "Iced Golden Milk",
+    description: "A chilled turmeric milk latte with a frothy finish, poured over ice.",
+  },
 ] as const satisfies readonly RecipeListing[];
+
+const recipeBlendIds = new Set<BlendId>(recipeListings.map(recipe => recipe.blend));
+export const recipeBlends = blends.filter(product => recipeBlendIds.has(product.id));
 
 export type RecipeSlug = (typeof recipeListings)[number]["slug"];
 

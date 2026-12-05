@@ -2,7 +2,7 @@ import { recipeLinkText, type RecipeListing } from "@/data/catalog";
 
 export function RecipeGrid({ recipes, heading: Heading = "h3" }: {
   recipes: readonly RecipeListing[];
-  heading?: "h2" | "h3";
+  heading?: "h2" | "h3" | "h4";
 }) {
   return (
     <div className="recipe-grid">
