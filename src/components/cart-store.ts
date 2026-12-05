@@ -1,27 +1,22 @@
 "use client";
 
 import { useMemo, useSyncExternalStore } from "react";
-import { blends, type BlendId } from "@/data/catalog";
-
-type Cart = Partial<Record<BlendId, number>>;
+import { shopBlends, type PouchWeight, type ShopBlendId } from "@/data/catalog";
+import { cartLineId, type Cart, type CartLineId } from "@/data/cart";
 
 const storageKey = "spicekaravan:cart";
 const cartChanged = "spicekaravan:cart-changed";
 const emptySnapshot = "{}";
 let inMemorySnapshot: string | undefined;
 
-export const packPrice = 1000;
-const currency = new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD" });
+const currency = new Intl.NumberFormat("en-CA", {
+  style: "currency",
+  currency: "CAD",
+  trailingZeroDisplay: "stripIfInteger",
+});
 
 export function formatPrice(cents: number) {
   return currency.format(cents / 100);
-}
-
-export function getCartProducts(cart: Cart) {
-  return blends.flatMap(product => {
-    const quantity = cart[product.id];
-    return quantity ? [{ ...product, quantity, lineTotal: formatPrice(quantity * packPrice) }] : [];
-  });
 }
 
 function getSnapshot() {
@@ -52,11 +47,16 @@ function readCart(snapshot: string): Cart {
     const saved: unknown = JSON.parse(snapshot);
     if (typeof saved !== "object" || saved === null) return {};
 
+    const quantities = saved as Record<string, unknown>;
     const cart: Cart = {};
-    for (const { id } of blends) {
-      const quantity = (saved as Record<string, unknown>)[id];
-      if (typeof quantity === "number" && Number.isSafeInteger(quantity) && quantity > 0) {
-        cart[id] = quantity;
+    for (const { id: blendId, pouches } of shopBlends) {
+      for (const { grams } of pouches) {
+        const id = cartLineId(blendId, grams);
+        // Older carts stored a blend ID for the original 100 g pouch.
+        const quantity = quantities[id] ?? (grams === 100 ? quantities[blendId] : undefined);
+        if (typeof quantity === "number" && Number.isSafeInteger(quantity) && quantity > 0) {
+          cart[id] = quantity;
+        }
       }
     }
     return cart;
@@ -76,21 +76,18 @@ function saveCart(cart: Cart) {
   window.dispatchEvent(new Event(cartChanged));
 }
 
-export function addToCart(id: BlendId, quantity: number) {
+export function addToCart(blendId: ShopBlendId, grams: PouchWeight, quantity: number) {
   const cart = readCart(getSnapshot());
+  const id = cartLineId(blendId, grams);
   const total = Math.min((cart[id] ?? 0) + quantity, Number.MAX_SAFE_INTEGER);
   saveCart({ ...cart, [id]: total });
 }
 
-export function setCartQuantity(id: BlendId, quantity: number) {
+export function setCartQuantity(id: CartLineId, quantity: number) {
   const cart = readCart(getSnapshot());
   if (quantity === 0) delete cart[id];
   else cart[id] = quantity;
   saveCart(cart);
-}
-
-export function clearCart() {
-  saveCart({});
 }
 
 export function useCart() {

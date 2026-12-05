@@ -1,12 +1,24 @@
 export const tangyChilliLimeName = "Tangy chilli lime";
 
-export const blends = [
+const standardPouches = [
+  { grams: 75, priceCents: 1000 },
+  { grams: 100, priceCents: 1200 },
+  { grams: 200, priceCents: 2500 },
+] as const;
+
+const goldenMilkPouches = [
+  { grams: 50, priceCents: 1500 },
+  { grams: 75, priceCents: 2000 },
+] as const;
+
+export const shopBlends = [
   {
     id: "butter",
     name: "Butter Chicken Masala",
     description: "Rich, aromatic flavour for a restaurant-style favourite.",
     image: "/assets/butter-pouch.webp",
     imageAlt: "Spice Karavan Butter Chicken Masala black resealable pouch front mockup",
+    pouches: standardPouches,
   },
   {
     id: "tandoori",
@@ -14,6 +26,7 @@ export const blends = [
     description: "Bold and versatile for grilling, roasting and marinades.",
     image: "/assets/tandoori-pouch.webp",
     imageAlt: "Spice Karavan Tandoori BBQ Masala black resealable pouch front mockup",
+    pouches: standardPouches,
   },
   {
     id: "curry",
@@ -21,6 +34,7 @@ export const blends = [
     description: "Your all-purpose companion for curries and soups.",
     image: "/assets/curry-pouch.webp",
     imageAlt: "Spice Karavan Curry Magic Masala black resealable pouch front mockup",
+    pouches: standardPouches,
   },
   {
     id: "chai",
@@ -28,6 +42,7 @@ export const blends = [
     description: "Warming, fragrant spices for traditional chai.",
     image: "/assets/chai-pouch.webp",
     imageAlt: "Spice Karavan Royal Chai Masala black resealable pouch front mockup",
+    pouches: standardPouches,
   },
   {
     id: "chilli",
@@ -35,6 +50,7 @@ export const blends = [
     description: "A zesty finishing dust for fries, pakora, chicken and more.",
     image: "/assets/tangy-chilli-lime-pouch.webp",
     imageAlt: `Spice Karavan ${tangyChilliLimeName} black resealable pouch front mockup`,
+    pouches: standardPouches,
   },
   {
     id: "heritage-golden-milk",
@@ -42,10 +58,16 @@ export const blends = [
     description: "Tradtional Turmeric Milk spice blend for Hot & Cold Milk",
     image: "/assets/heritage-golden-milk-pouch.webp",
     imageAlt: "Spice Karavan Heritage Golden Milk black resealable pouch with golden-yellow turmeric blend visible through the window",
+    pouches: goldenMilkPouches,
   },
 ] as const;
 
+export const blends = shopBlends;
+
 export type BlendId = (typeof blends)[number]["id"];
+export type ShopBlend = (typeof shopBlends)[number];
+export type ShopBlendId = ShopBlend["id"];
+export type PouchWeight = ShopBlend["pouches"][number]["grams"];
 
 export type RecipeListing = {
   slug: string;

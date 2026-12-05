@@ -2,19 +2,17 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { blends } from "@/data/catalog";
-import { addToCart, formatPrice, packPrice, useCart } from "./cart-store";
+import { blends, shopBlends, type PouchWeight, type ShopBlend } from "@/data/catalog";
+import { addToCart, formatPrice, useCart } from "./cart-store";
 import { QuantityPicker } from "./quantity-picker";
 
-type Blend = (typeof blends)[number];
-const onlineOrderingEnabled = false;
-
 export function BlendCollection() {
-  const [selected, setSelected] = useState<Blend | null>(null);
+  const [selected, setSelected] = useState<ShopBlend | null>(null);
+  const [weight, setWeight] = useState<PouchWeight>();
   const [quantity, setQuantity] = useState(1);
-  const [added, setAdded] = useState(false);
   const { count } = useCart();
   const panel = useRef<HTMLDialogElement>(null);
+  const pouch = selected?.pouches.find(option => option.grams === weight) ?? selected?.pouches[0];
 
   useEffect(() => {
     if (selected && !panel.current?.open) panel.current?.showModal();
@@ -35,55 +33,50 @@ export function BlendCollection() {
             </ul>
           </div>
           <div className="blend-grid">
-            {blends.map(product => (
-              <article className="product" data-blend={product.id} key={product.id}>
-                <div className="photo">
-                  <img alt={product.imageAlt} decoding="async" loading="lazy" src={product.image} />
-                </div>
-                <div className="product-body">
-                  <h3>{product.name}</h3>
-                  <p className="muted">{product.description}</p>
-                  <button
-                    aria-haspopup="dialog"
-                    aria-label={`Buy now — ${product.name}`}
-                    className="textlink buy-trigger"
-                    onClick={() => {
-                      if (!onlineOrderingEnabled) {
-                        panel.current?.showModal();
-                        return;
-                      }
+            {blends.map(product => {
+              const shopProduct = shopBlends.find(blend => blend.id === product.id);
 
-                      setQuantity(1);
-                      setAdded(false);
-                      setSelected(product);
-                    }}
-                    type="button"
-                  >
-                    Buy now →
-                  </button>
-                </div>
-              </article>
-            ))}
+              return (
+                <article className="product" data-blend={product.id} key={product.id}>
+                  <div className="photo">
+                    <img alt={product.imageAlt} decoding="async" loading="lazy" src={product.image} />
+                  </div>
+                  <div className="product-body">
+                    <h3>{product.name}</h3>
+                    <p className="muted">{product.description}</p>
+                    {shopProduct ? (
+                      <button
+                        aria-haspopup="dialog"
+                        aria-label={`Buy now — ${shopProduct.name}`}
+                        className="textlink buy-trigger"
+                        onClick={() => {
+                          setWeight(undefined);
+                          setQuantity(1);
+                          setSelected(shopProduct);
+                        }}
+                        type="button"
+                      >
+                        Buy now →
+                      </button>
+                    ) : null}
+                  </div>
+                </article>
+              );
+            })}
           </div>
           <p className="muted text-[12px]">Pouch images and final labels may vary.</p>
         </div>
       </section>
       <dialog
-        aria-labelledby={onlineOrderingEnabled ? "blend-panel-title" : "ordering-notice-title"}
-        className={onlineOrderingEnabled ? "blend-panel" : "ordering-notice"}
+        aria-labelledby="blend-panel-title"
+        className="blend-panel"
         onClick={event => {
           if (event.target === event.currentTarget) panel.current?.close();
         }}
         onClose={() => setSelected(null)}
         ref={panel}
       >
-        {!onlineOrderingEnabled && (
-          <form method="dialog">
-            <h2 id="ordering-notice-title">Online ordering is coming soon</h2>
-            <button className="btn cursor-pointer" type="submit">Continue browsing</button>
-          </form>
-        )}
-        {selected && (
+        {selected && pouch && (
           <>
             <div className="blend-panel-content">
               <div className="blend-panel-photo">
@@ -98,9 +91,27 @@ export function BlendCollection() {
                 <p className="muted">{selected.description}</p>
               </header>
 
-              <div className="blend-panel-meta">
-                <p className="shop-price">{formatPrice(packPrice)} <span>CAD</span></p>
-                <strong>100 g</strong>
+              <fieldset className="pouch-options">
+                <legend>Weight</legend>
+                <div className="pouch-options-grid">
+                  {selected.pouches.map(option => (
+                    <label className="pouch-option" key={option.grams}>
+                      <input
+                        checked={pouch.grams === option.grams}
+                        className="sr-only"
+                        name="pouch-weight"
+                        onChange={() => setWeight(option.grams)}
+                        type="radio"
+                        value={option.grams}
+                      />
+                      {option.grams} g
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+
+              <div className="pouch-price" role="status">
+                <strong>{formatPrice(pouch.priceCents)} <small>CAD</small></strong>
               </div>
 
               <div className="blend-panel-actions">
@@ -109,25 +120,19 @@ export function BlendCollection() {
                     <span className="blend-panel-quantity-label">Quantity</span>
                     <QuantityPicker name={selected.name} quantity={quantity} onChange={setQuantity} />
                   </div>
-                  <button className="btn cursor-pointer" type="button" onClick={() => {
-                    addToCart(selected.id, quantity);
-                    setAdded(true);
-                  }}>
+                  <button className="btn cursor-pointer" type="button" onClick={() => addToCart(selected.id, pouch.grams, quantity)}>
                     Add to cart
                   </button>
                 </div>
-                <p className="muted m-0 text-center text-[13px]" role="status">
-                  {added && `Added to cart · ${count} ${count === 1 ? "item" : "items"}`}
-                </p>
               </div>
             </div>
-            {count > 0 && (
-              <footer className="blend-panel-footer">
+            <footer aria-atomic="true" aria-live="polite" className="blend-panel-footer">
+              {count > 0 && (
                 <Link className="btn alt w-full" href="/checkout/" onClick={() => panel.current?.close()}>
-                  View cart &amp; checkout
+                  View cart &amp; checkout · {count} {count === 1 ? "item" : "items"}
                 </Link>
-              </footer>
-            )}
+              )}
+            </footer>
           </>
         )}
       </dialog>

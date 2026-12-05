@@ -1,72 +1,80 @@
-const deliveryFields = [
-  ["firstName", "First name"],
-  ["lastName", "Last name"],
-  ["streetAddress", "Street address"],
-  ["unit", "Apartment or unit (optional)"],
-  ["city", "City"],
-  ["region", "Province or state"],
-  ["postalCode", "Postal or ZIP code"],
-  ["country", "Country"],
-] as const;
+import { useState } from "react";
+import {
+  deliveryFields, emptyDeliveryAddress, getDeliveryRegions,
+  isDeliveryFieldRequired, validateDeliveryAddress, type DeliveryField,
+} from "@/data/delivery-address";
 
-export function DeliveryForm({ onNext }: { onNext: () => void }) {
+export function DeliveryForm() {
+  const [address, setAddress] = useState(emptyDeliveryAddress);
+  const [status, setStatus] = useState<"idle" | "invalid" | "valid">("idle");
+  const { country } = address;
+  const regions = getDeliveryRegions(country);
+  const validation = validateDeliveryAddress(address);
+
+  function updateField(name: DeliveryField, value: string) {
+    setAddress(current => ({ ...current, [name]: value }));
+    if (status === "valid") setStatus("idle");
+  }
+
   return (
-    <form autoComplete="off" onSubmit={event => {
+    <form autoComplete="off" method="post" noValidate onSubmit={event => {
       event.preventDefault();
-      onNext();
+      const firstInvalid = deliveryFields.find(({ name }) => validation.errors[name]);
+      if (firstInvalid) {
+        setStatus("invalid");
+        const field = event.currentTarget.elements.namedItem(firstInvalid.name);
+        if (field instanceof HTMLElement) requestAnimationFrame(() => field.focus());
+        return;
+      }
+      setAddress(validation.address);
+      setStatus("valid");
     }}>
+      <p className="checkout-note">Use sample delivery details for this preview.</p>
       <div className="checkout-form-fields">
-        {deliveryFields.map(([name, label]) => {
-          const optional = name === "unit";
+        {deliveryFields.map(({ name, label, maxLength }) => {
+          const required = isDeliveryFieldRequired(name, country);
+          const options = name === "region" ? regions : undefined;
+          const error = status === "invalid" ? validation.errors[name] : undefined;
+          const id = `delivery-${name}`;
+          const errorId = `${id}-error`;
+          const fieldProps = {
+            id, name, required, value: address[name],
+            "aria-invalid": error ? true : undefined,
+            "aria-describedby": error ? errorId : undefined,
+            "aria-labelledby": `${id}-label`,
+          };
+          const fieldLabel = name === "region" ? "Province or territory"
+            : name === "postalCode" ? "Postal code" : label;
 
           return (
-            <label className={name === "streetAddress" || optional ? "col-span-full" : undefined} key={name}>
-              {label}
-              <input
-                name={name}
-                defaultValue={name === "country" ? "Canada" : undefined}
-                maxLength={120}
-                pattern={optional ? undefined : ".*\\S.*"}
-                required={!optional}
-              />
-            </label>
+            <div className={name === "streetAddress" || name === "unit" ? "col-span-full" : undefined} key={name}>
+              <label htmlFor={id}>
+                <span id={`${id}-label`}>{fieldLabel}</span>
+                {options ? (
+                  <select {...fieldProps} onChange={event => updateField(name, event.currentTarget.value)}>
+                    <option value="" disabled>Select {fieldLabel.toLowerCase()}</option>
+                    {options.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+                  </select>
+                ) : (
+                  <input
+                    {...fieldProps}
+                    maxLength={maxLength}
+                    readOnly={name === "country"}
+                    value={name === "country" ? "Canada" : fieldProps.value}
+                    onChange={event => updateField(name, event.currentTarget.value)}
+                    placeholder={name === "postalCode" ? "A1A 1A1" : undefined}
+                  />
+                )}
+              </label>
+              {error && <p className="checkout-field-error" id={errorId}>{error}</p>}
+            </div>
           );
         })}
       </div>
-      <button className="btn checkout-continue" type="submit">Continue to payment</button>
-    </form>
-  );
-}
-
-export function PaymentForm({ total, onPay }: { total: string; onPay: () => void }) {
-  return (
-    <form autoComplete="off" onSubmit={event => {
-      event.preventDefault();
-      onPay();
-    }}>
-      <div className="checkout-form-fields">
-        <label className="col-span-full">
-          Card number
-          <input
-            inputMode="numeric"
-            maxLength={19}
-            name="cardNumber"
-            pattern="4242 ?4242 ?4242 ?4242"
-            placeholder="4242 4242 4242 4242"
-            title="Enter 4242 4242 4242 4242 for this demo"
-            required
-          />
-        </label>
-        <label>
-          Expiry date
-          <input inputMode="numeric" maxLength={5} name="expiry" pattern="(0[1-9]|1[0-2])/?[0-9]{2}" placeholder="MM/YY" required />
-        </label>
-        <label>
-          Security code
-          <input inputMode="numeric" maxLength={3} name="cvv" pattern="[0-9]{3}" placeholder="123" required />
-        </label>
-      </div>
-      <button className="btn checkout-continue" type="submit">Pay {total} CAD (demo)</button>
+      <button className="btn checkout-continue" type="submit">Check delivery details</button>
+      <p className="checkout-note" role="status">
+        {status === "valid" ? "Delivery details checked. Online ordering is coming soon." : ""}
+      </p>
     </form>
   );
 }

@@ -1,14 +1,15 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { clearCart, formatPrice, getCartProducts, packPrice, setCartQuantity, useCart } from "./cart-store";
+import type { ReactNode } from "react";
+import { getCartLines } from "@/data/cart";
+import { formatPrice, setCartQuantity, useCart } from "./cart-store";
 import { CheckoutSummary } from "./checkout-summary";
 import { QuantityPicker } from "./quantity-picker";
 
 export function CheckoutCart({ children }: { children: ReactNode }) {
   const { cart, count, ready } = useCart();
-  const [completed, setCompleted] = useState(false);
-  const products = getCartProducts(cart);
+  const lines = getCartLines(cart);
+  const totalCents = lines.reduce((sum, line) => sum + line.lineTotalCents, 0);
 
   if (!ready) {
     return (
@@ -19,7 +20,7 @@ export function CheckoutCart({ children }: { children: ReactNode }) {
     );
   }
 
-  if (count === 0 && !completed) {
+  if (count === 0) {
     return (
       <>
         {children}
@@ -39,26 +40,26 @@ export function CheckoutCart({ children }: { children: ReactNode }) {
           </header>
         </div>
         <ul className="checkout-items">
-          {products.map(product => (
-            <li className="checkout-item" key={product.id}>
+          {lines.map(line => (
+            <li className="checkout-item" key={line.id}>
               <div className="checkout-item-photo">
-                <img src={product.image} alt="" />
+                <img src={line.image} alt="" />
               </div>
               <div className="checkout-item-details">
-                <h3>{product.name}</h3>
-                <p className="muted">100 g · {formatPrice(packPrice)} CAD each</p>
+                <h3>{line.name}</h3>
+                <p className="muted">{line.grams} g · {formatPrice(line.priceCents)} CAD each</p>
               </div>
-              <strong className="checkout-line-total">{product.lineTotal}</strong>
+              <strong className="checkout-line-total">{formatPrice(line.lineTotalCents)}</strong>
               <div className="checkout-item-actions">
                 <QuantityPicker
-                  name={product.name}
-                  quantity={product.quantity}
-                  onChange={quantity => setCartQuantity(product.id, quantity)}
+                  name={`${line.name}, ${line.grams} g`}
+                  quantity={line.quantity}
+                  onChange={quantity => setCartQuantity(line.id, quantity)}
                 />
                 <button
-                  aria-label={`Remove ${product.name} from cart`}
+                  aria-label={`Remove ${line.name}, ${line.grams} g, from cart`}
                   className="checkout-remove"
-                  onClick={() => setCartQuantity(product.id, 0)}
+                  onClick={() => setCartQuantity(line.id, 0)}
                   title="Remove from cart"
                   type="button"
                 >
@@ -70,17 +71,11 @@ export function CheckoutCart({ children }: { children: ReactNode }) {
             </li>
           ))}
         </ul>
-        {count === 0 && <p className="muted">Your cart is empty.</p>}
       </section>
 
       <CheckoutSummary
-        products={products}
-        total={formatPrice(count * packPrice)}
-        completed={completed}
-        onComplete={() => {
-          setCompleted(true);
-          clearCart();
-        }}
+        lines={lines}
+        subtotalCents={totalCents}
       />
     </div>
   );

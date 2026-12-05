@@ -1,21 +1,18 @@
-import Link from "next/link";
 import { useLayoutEffect, useRef, useState } from "react";
-import type { getCartProducts } from "./cart-store";
-import { DeliveryForm, PaymentForm } from "./checkout-flow";
+import type { getCartLines } from "@/data/cart";
+import { formatPrice } from "./cart-store";
+import { DeliveryForm } from "./checkout-flow";
 
 type Props = {
-  products: ReturnType<typeof getCartProducts>;
-  total: string;
-  completed: boolean;
-  onComplete: () => void;
+  lines: ReturnType<typeof getCartLines>;
+  subtotalCents: number;
 };
 
-type CheckoutStage = "summary" | "delivery" | "payment";
+type CheckoutStage = "summary" | "delivery";
 
-export function CheckoutSummary({ products, total, completed, onComplete }: Props) {
+export function CheckoutSummary({ lines, subtotalCents }: Props) {
   const [stage, setStage] = useState<CheckoutStage>("summary");
-  const activeStage = completed ? "complete" : stage;
-  const previousStage = useRef(activeStage);
+  const previousStage = useRef(stage);
   const cardRef = useRef<HTMLElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const slideRef = useRef<HTMLDivElement>(null);
@@ -34,15 +31,15 @@ export function CheckoutSummary({ products, total, completed, onComplete }: Prop
     const observer = new ResizeObserver(fitSlide);
     observer.observe(slide);
 
-    if (previousStage.current !== activeStage) {
-      previousStage.current = activeStage;
+    if (previousStage.current !== stage) {
+      previousStage.current = stage;
       card.scrollTop = 0;
       if (card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: "start" });
       slide.querySelector("h2")?.focus({ preventScroll: true });
     }
 
     return () => observer.disconnect();
-  }, [activeStage]);
+  }, [stage]);
 
   const slides = [
     {
@@ -51,19 +48,20 @@ export function CheckoutSummary({ products, total, completed, onComplete }: Prop
       content: (
         <>
           <ul className="checkout-summary-items" aria-label="Cart items">
-            {products.map(product => (
-              <li key={product.id}>
-                <span>{product.name} <small>×{product.quantity}</small></span>
-                <strong>{product.lineTotal}</strong>
+            {lines.map(line => (
+              <li key={line.id}>
+                <span>{line.name} · {line.grams} g <small>×{line.quantity}</small></span>
+                <strong>{formatPrice(line.lineTotalCents)}</strong>
               </li>
             ))}
           </ul>
           <div className="checkout-total">
             <span>Cart total</span>
-            <strong>{total} <small>CAD</small></strong>
+            <strong>{formatPrice(subtotalCents)} <small>CAD</small></strong>
           </div>
+          <p className="checkout-note">Online ordering is coming soon.</p>
           <button className="btn checkout-continue" type="button" onClick={() => setStage("delivery")}>
-            Checkout
+            Preview checkout
           </button>
         </>
       ),
@@ -72,28 +70,17 @@ export function CheckoutSummary({ products, total, completed, onComplete }: Prop
       stage: "delivery",
       title: "Delivery details",
       back: { label: "Back to summary", stage: "summary" },
-      content: !completed && <DeliveryForm onNext={() => setStage("payment")} />,
-    },
-    {
-      stage: "payment",
-      title: "Card details",
-      back: { label: "Back to delivery", stage: "delivery" },
-      content: !completed && <PaymentForm key={activeStage === "payment" ? "active" : "inactive"} total={total} onPay={onComplete} />,
-    },
-    {
-      stage: "complete",
-      title: "Demo order complete",
-      content: <Link className="btn checkout-continue" href="/#blends">Continue shopping</Link>,
+      content: <DeliveryForm />,
     },
   ] as const;
-  const slideIndex = slides.findIndex(slide => slide.stage === activeStage);
+  const slideIndex = slides.findIndex(slide => slide.stage === stage);
 
   return (
-    <section className="checkout-summary" ref={cardRef} aria-labelledby={`checkout-${activeStage}-title`}>
+    <section className="checkout-summary" ref={cardRef} aria-labelledby={`checkout-${stage}-title`}>
       <div className="checkout-step-viewport" ref={viewportRef}>
         <div className="checkout-step-track" style={{ transform: `translateX(-${slideIndex * 100}%)` }}>
           {slides.map(slide => {
-            const isActive = slide.stage === activeStage;
+            const isActive = slide.stage === stage;
 
             return (
               <div className="checkout-step" key={slide.stage} ref={isActive ? slideRef : undefined} inert={!isActive}>
