@@ -1,14 +1,14 @@
 export const tangyChilliLimeName = "Tangy chilli lime";
 
 const standardPouches = [
-  { grams: 75, priceCents: 1000 },
-  { grams: 100, priceCents: 1200 },
-  { grams: 200, priceCents: 2500 },
+  { grams: 75, priceCents: 5 },
+  { grams: 100, priceCents: 5 },
+  { grams: 200, priceCents: 5 },
 ] as const;
 
 const goldenMilkPouches = [
-  { grams: 50, priceCents: 1500 },
-  { grams: 75, priceCents: 2000 },
+  { grams: 50, priceCents: 5 },
+  { grams: 75, priceCents: 5 },
 ] as const;
 
 export const shopBlends = [
@@ -18,7 +18,9 @@ export const shopBlends = [
     description: "Rich, aromatic flavour for a restaurant-style favourite.",
     image: "/assets/butter-pouch.webp",
     imageAlt: "Spice Karavan Butter Chicken Masala black resealable pouch front mockup",
-    pouches: standardPouches,
+    pouches: standardPouches.map(pouch =>
+      pouch.grams === 75 ? { ...pouch, priceCents: 50 } : pouch
+    ),
   },
   {
     id: "tandoori",
