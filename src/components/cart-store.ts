@@ -90,6 +90,24 @@ export function setCartQuantity(id: CartLineId, quantity: number) {
   saveCart(cart);
 }
 
+export function pendingCheckoutKey(sessionId: string) {
+  return sessionId.startsWith("cs_live_") ? "spicekaravan:checkout" : "spicekaravan:sandbox-checkout";
+}
+
+export function clearPaidCheckoutCart(sessionId: string) {
+  try {
+    const key = pendingCheckoutKey(sessionId);
+    const pending = JSON.parse(window.sessionStorage.getItem(key) ?? "null");
+    if (pending?.id !== sessionId) return;
+
+    window.sessionStorage.removeItem(key);
+    // Preserve edits made while Stripe Checkout was open.
+    if (JSON.stringify(readCart(getSnapshot())) === pending.cart) saveCart({});
+  } catch {
+    // Checkout still succeeds when browser storage is unavailable.
+  }
+}
+
 export function useCart() {
   const snapshot = useSyncExternalStore(subscribe, getSnapshot, () => null);
   const cart = useMemo(() => readCart(snapshot ?? emptySnapshot), [snapshot]);

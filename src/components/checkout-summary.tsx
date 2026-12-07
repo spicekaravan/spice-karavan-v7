@@ -1,99 +1,205 @@
-import { useLayoutEffect, useRef, useState } from "react";
-import type { getCartLines } from "@/data/cart";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { loadStripe } from "@stripe/stripe-js/pure";
+import type { Cart, getCartLines } from "@/data/cart";
+import { checkoutShipping } from "@/data/checkout-shipping";
 import { formatPrice } from "./cart-store";
-import { DeliveryForm } from "./checkout-flow";
+import {
+  CheckoutCartUpdateError, EmbeddedCheckout, type CheckoutCartUpdate,
+  type CheckoutReadiness, type CheckoutSession, type CheckoutStep,
+} from "./checkout-flow";
 
 type Props = {
+  cart: Cart;
   lines: ReturnType<typeof getCartLines>;
   subtotalCents: number;
+  sandboxEnabled: boolean;
+  publishableKey?: string;
+  isBusy: boolean;
+  setBusy: (busy: boolean) => void;
 };
 
-type CheckoutStage = "summary" | "delivery";
+type CheckoutResponse = { id?: string; clientSecret?: string; error?: string };
+type Preparation = { cartSnapshot: string; retry: number } & ({ session: CheckoutSession } | { error: string });
 
-export function CheckoutSummary({ lines, subtotalCents }: Props) {
-  const [stage, setStage] = useState<CheckoutStage>("summary");
-  const previousStage = useRef(stage);
-  const cardRef = useRef<HTMLElement>(null);
+const steps = { summary: 0, delivery: 1, payment: 2 };
+const preparationError = "Couldn’t prepare checkout. Please try again.";
+
+export function CheckoutSummary({ cart, lines, subtotalCents, sandboxEnabled, publishableKey, isBusy, setBusy }: Props) {
+  const [step, setStep] = useState<CheckoutStep>("summary");
+  const [preparation, setPreparation] = useState<Preparation>();
+  const [readiness, setReadiness] = useState<CheckoutReadiness>();
+  const [cartUpdate, setCartUpdate] = useState<CheckoutCartUpdate>();
+  const [retry, setRetry] = useState(0);
+  const lastAttempt = useRef<{ cartSnapshot: string; id: string } | null>(null);
+  const previousStep = useRef(step);
   const viewportRef = useRef<HTMLDivElement>(null);
-  const slideRef = useRef<HTMLDivElement>(null);
+  const cartSnapshot = JSON.stringify(cart);
+  const currentPreparation = preparation?.retry === retry ? preparation : undefined;
+  const session = currentPreparation && "session" in currentPreparation ? currentPreparation.session : undefined;
+  const currentReadiness = readiness && readiness.id === session?.id ? readiness : undefined;
+  const preparationFailure = currentPreparation?.cartSnapshot === cartSnapshot && "error" in currentPreparation
+    ? currentPreparation.error : undefined;
+  const error = preparationFailure ?? currentReadiness?.error;
+  const needsPreparation = step === "summary" && Boolean(publishableKey) && lines.length > 0 && !session && !preparationFailure;
+
+  const currentCartUpdate = cartUpdate?.id === session?.id ? cartUpdate : undefined;
+  const appliedCart = currentCartUpdate
+    ? currentCartUpdate.status === "synced" ? currentCartUpdate.snapshot : undefined
+    : session?.cartSnapshot;
+  const cartUpdateError = currentCartUpdate?.status === "error" && currentCartUpdate.snapshot === cartSnapshot
+    ? currentCartUpdate.message : undefined;
+  const cartUpdating = Boolean(session && appliedCart !== cartSnapshot && !cartUpdateError);
+
+  function retryCartUpdate() {
+    if (session) setCartUpdate({ id: session.id, snapshot: cartSnapshot, status: "pending" });
+  }
+
+  useEffect(() => {
+    if (!publishableKey || !needsPreparation) return;
+    const controller = new AbortController();
+    const preparationKey = { cartSnapshot, retry };
+    const deadline = window.setTimeout(() => {
+      controller.abort();
+      setPreparation({ ...preparationKey, error: preparationError });
+    }, 20_000);
+
+    // Let rapid quantity edits settle before opening a session for the new cart.
+    const delay = window.setTimeout(async () => {
+      try {
+        if (lastAttempt.current?.cartSnapshot !== cartSnapshot) {
+          lastAttempt.current = { cartSnapshot, id: crypto.randomUUID() };
+        }
+        const [stripe, response] = await Promise.all([
+          loadStripe(publishableKey),
+          fetch("/api/checkout/session/", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ cart: JSON.parse(cartSnapshot), attempt: lastAttempt.current.id }),
+            signal: controller.signal,
+          }),
+        ]);
+        const result: CheckoutResponse = await response.json();
+        if (controller.signal.aborted) return;
+
+        if (!response.ok || !result.clientSecret || !result.id || !stripe) {
+          setPreparation({ ...preparationKey, error: result.error ?? preparationError });
+          return;
+        }
+
+        lastAttempt.current = null;
+        setPreparation({
+          ...preparationKey,
+          session: { id: result.id, clientSecret: result.clientSecret, stripe, cartSnapshot },
+        });
+      } catch {
+        if (!controller.signal.aborted) setPreparation({ ...preparationKey, error: preparationError });
+      } finally {
+        window.clearTimeout(deadline);
+      }
+    }, 225);
+
+    return () => {
+      controller.abort();
+      window.clearTimeout(delay);
+      window.clearTimeout(deadline);
+    };
+  }, [cartSnapshot, needsPreparation, publishableKey, retry]);
+
+  useEffect(() => {
+    if (!session || currentReadiness) return;
+    const timeout = window.setTimeout(() => setReadiness({ id: session.id, error: preparationError }), 20_000);
+    return () => window.clearTimeout(timeout);
+  }, [session, currentReadiness]);
 
   useLayoutEffect(() => {
-    const card = cardRef.current;
     const viewport = viewportRef.current;
-    const slide = slideRef.current;
-    if (!card || !viewport || !slide) return;
+    const slide = viewport?.querySelector<HTMLElement>(`[data-checkout-step="${step}"]`);
+    if (!viewport || !slide) return;
 
     const fitSlide = () => {
       viewport.style.height = `${slide.getBoundingClientRect().height}px`;
     };
-
     fitSlide();
     const observer = new ResizeObserver(fitSlide);
     observer.observe(slide);
 
-    if (previousStage.current !== stage) {
-      previousStage.current = stage;
-      card.scrollTop = 0;
-      if (card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: "start" });
-      slide.querySelector("h2")?.focus({ preventScroll: true });
+    if (previousStep.current !== step) {
+      previousStep.current = step;
+      const heading = slide.querySelector("h2");
+      heading?.focus({ preventScroll: true });
+      if (heading && heading.getBoundingClientRect().top < 0) heading.scrollIntoView({ block: "start" });
     }
-
     return () => observer.disconnect();
-  }, [stage]);
+  }, [step]);
 
-  const slides = [
-    {
-      stage: "summary",
-      title: "Order summary",
-      content: (
-        <>
-          <ul className="checkout-summary-items" aria-label="Cart items">
-            {lines.map(line => (
-              <li key={line.id}>
-                <span>{line.name} · {line.grams} g <small>×{line.quantity}</small></span>
-                <strong>{formatPrice(line.lineTotalCents)}</strong>
-              </li>
-            ))}
-          </ul>
-          <div className="checkout-total">
-            <span>Cart total</span>
-            <strong>{formatPrice(subtotalCents)} <small>CAD</small></strong>
-          </div>
-          <p className="checkout-note">Online ordering is coming soon.</p>
-          <button className="btn checkout-continue" type="button" onClick={() => setStage("delivery")}>
-            Preview checkout
-          </button>
-        </>
-      ),
-    },
-    {
-      stage: "delivery",
-      title: "Delivery details",
-      back: { label: "Back to summary", stage: "summary" },
-      content: <DeliveryForm />,
-    },
-  ] as const;
-  const slideIndex = slides.findIndex(slide => slide.stage === stage);
-
+  const preparing = Boolean(publishableKey && !error && !currentReadiness);
+  const taxCents = 0;
+  const totalCents = subtotalCents + checkoutShipping.cents + taxCents;
+  const startLabel = sandboxEnabled ? "Start test checkout" : "Start checkout";
   return (
-    <section className="checkout-summary" ref={cardRef} aria-labelledby={`checkout-${stage}-title`}>
+    <section className={`checkout-summary${step === "summary" ? "" : " checkout-summary-active"}`} aria-labelledby={`checkout-${step}-title`}>
       <div className="checkout-step-viewport" ref={viewportRef}>
-        <div className="checkout-step-track" style={{ transform: `translateX(-${slideIndex * 100}%)` }}>
-          {slides.map(slide => {
-            const isActive = slide.stage === stage;
-
-            return (
-              <div className="checkout-step" key={slide.stage} ref={isActive ? slideRef : undefined} inert={!isActive}>
-                {"back" in slide && (
-                  <button className="checkout-back" type="button" onClick={() => setStage(slide.back.stage)}>
-                    ← {slide.back.label}
-                  </button>
-                )}
-                <h2 id={`checkout-${slide.stage}-title`} tabIndex={-1}>{slide.title}</h2>
-                {slide.content}
+        <div className="checkout-step-track" style={{ transform: `translateX(-${steps[step] * 100}%)` }}>
+          <div className="checkout-step" data-checkout-step="summary" inert={step !== "summary"}>
+            <h2 id="checkout-summary-title" tabIndex={-1}>Order summary</h2>
+            <ul className="checkout-summary-items" aria-label="Cart items">
+              {lines.map(line => (
+                <li key={line.id}>
+                  <span>{line.name} · {line.grams} g <small>×{line.quantity}</small></span>
+                  <strong>{formatPrice(line.lineTotalCents)}</strong>
+                </li>
+              ))}
+            </ul>
+            <dl className="checkout-summary-charges">
+              <div>
+                <dt>Shipping</dt>
+                <dd>{formatPrice(checkoutShipping.cents)}</dd>
               </div>
-            );
-          })}
+              <div>
+                <dt>Tax</dt>
+                <dd>{formatPrice(taxCents)}</dd>
+              </div>
+            </dl>
+            <div className="checkout-total">
+              <span>Total</span>
+              <strong>{formatPrice(totalCents)}</strong>
+            </div>
+            {step === "summary" && !error && <CheckoutCartUpdateError
+              error={cartUpdateError}
+              onRetry={retryCartUpdate}
+            />}
+            {publishableKey ? (
+              <button
+                className="btn checkout-continue" type="button" disabled={isBusy || preparing}
+                onClick={() => error ? setRetry(value => value + 1) : setStep("delivery")}
+              >
+                {error ? "Retry checkout" : preparing ? "Preparing checkout…" : startLabel}
+              </button>
+            ) : (
+              <p className="checkout-test-note">
+                {sandboxEnabled ? "Test checkout needs the Stripe sandbox publishable key." : "Online ordering is coming soon."}
+              </p>
+            )}
+            {step === "summary" && error && <p className="checkout-field-error" role="alert">{error}</p>}
+          </div>
+          {session && (
+            <EmbeddedCheckout
+              key={session.id}
+              session={session}
+              step={step}
+              setStep={setStep}
+              subtotalCents={subtotalCents}
+              cartSnapshot={cartSnapshot}
+              cartUpdating={cartUpdating}
+              shouldUpdateCart={cartUpdating && currentCartUpdate?.status !== "updating"}
+              cartUpdateError={cartUpdateError}
+              onCartUpdate={setCartUpdate}
+              onRetryCartUpdate={retryCartUpdate}
+              isBusy={isBusy}
+              setBusy={setBusy}
+              onReadiness={setReadiness}
+            />
+          )}
         </div>
       </div>
     </section>

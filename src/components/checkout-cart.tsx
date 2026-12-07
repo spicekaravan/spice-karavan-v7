@@ -1,13 +1,18 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { getCartLines } from "@/data/cart";
 import { formatPrice, setCartQuantity, useCart } from "./cart-store";
 import { CheckoutSummary } from "./checkout-summary";
 import { QuantityPicker } from "./quantity-picker";
 
-export function CheckoutCart({ children }: { children: ReactNode }) {
+export function CheckoutCart({ children, sandboxEnabled, publishableKey }: {
+  children: ReactNode;
+  sandboxEnabled: boolean;
+  publishableKey?: string;
+}) {
   const { cart, count, ready } = useCart();
+  const [checkoutBusy, setCheckoutBusy] = useState(false);
   const lines = getCartLines(cart);
   const totalCents = lines.reduce((sum, line) => sum + line.lineTotalCents, 0);
 
@@ -20,7 +25,7 @@ export function CheckoutCart({ children }: { children: ReactNode }) {
     );
   }
 
-  if (count === 0) {
+  if (count === 0 && !checkoutBusy) {
     return (
       <>
         {children}
@@ -47,18 +52,20 @@ export function CheckoutCart({ children }: { children: ReactNode }) {
               </div>
               <div className="checkout-item-details">
                 <h3>{line.name}</h3>
-                <p className="muted">{line.grams} g · {formatPrice(line.priceCents)} CAD each</p>
+                <p className="muted">{line.grams} g · {formatPrice(line.priceCents)} each</p>
               </div>
               <strong className="checkout-line-total">{formatPrice(line.lineTotalCents)}</strong>
               <div className="checkout-item-actions">
                 <QuantityPicker
                   name={`${line.name}, ${line.grams} g`}
                   quantity={line.quantity}
+                  disabled={checkoutBusy}
                   onChange={quantity => setCartQuantity(line.id, quantity)}
                 />
                 <button
                   aria-label={`Remove ${line.name}, ${line.grams} g, from cart`}
                   className="checkout-remove"
+                  disabled={checkoutBusy}
                   onClick={() => setCartQuantity(line.id, 0)}
                   title="Remove from cart"
                   type="button"
@@ -74,8 +81,13 @@ export function CheckoutCart({ children }: { children: ReactNode }) {
       </section>
 
       <CheckoutSummary
+        cart={cart}
         lines={lines}
         subtotalCents={totalCents}
+        sandboxEnabled={sandboxEnabled}
+        publishableKey={publishableKey}
+        isBusy={checkoutBusy}
+        setBusy={setCheckoutBusy}
       />
     </div>
   );
