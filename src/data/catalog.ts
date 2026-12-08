@@ -1,14 +1,14 @@
 export const tangyChilliLimeName = "Tangy chilli lime";
 
 const standardPouches = [
-  { grams: 75, priceCents: 5 },
-  { grams: 100, priceCents: 5 },
-  { grams: 200, priceCents: 5 },
+  { grams: 75, priceCents: 1000 },
+  { grams: 100, priceCents: 1200 },
+  { grams: 200, priceCents: 2200 },
 ] as const;
 
-const goldenMilkPouches = [
-  { grams: 50, priceCents: 5 },
-  { grams: 75, priceCents: 5 },
+const smallPouches = [
+  { grams: 50, priceCents: 1400 },
+  { grams: 75, priceCents: 1900 },
 ] as const;
 
 export const shopBlends = [
@@ -18,9 +18,7 @@ export const shopBlends = [
     description: "Rich, aromatic flavour for a restaurant-style favourite.",
     image: "/assets/butter-pouch.webp",
     imageAlt: "Spice Karavan Butter Chicken Masala black resealable pouch front mockup",
-    pouches: standardPouches.map(pouch =>
-      pouch.grams === 75 ? { ...pouch, priceCents: 50 } : pouch
-    ),
+    pouches: standardPouches,
   },
   {
     id: "tandoori",
@@ -44,7 +42,7 @@ export const shopBlends = [
     description: "Warming, fragrant spices for traditional chai.",
     image: "/assets/chai-pouch.webp",
     imageAlt: "Spice Karavan Royal Chai Masala black resealable pouch front mockup",
-    pouches: standardPouches,
+    pouches: smallPouches,
   },
   {
     id: "chilli",
@@ -60,7 +58,7 @@ export const shopBlends = [
     description: "Tradtional Turmeric Milk spice blend for Hot & Cold Milk",
     image: "/assets/heritage-golden-milk-pouch.webp",
     imageAlt: "Spice Karavan Heritage Golden Milk black resealable pouch with golden-yellow turmeric blend visible through the window",
-    pouches: goldenMilkPouches,
+    pouches: smallPouches,
   },
 ] as const;
 
