@@ -62,11 +62,15 @@ const stripeAppearance: StripeCheckoutElementsOptions = {
   },
 };
 
-const cardPaymentOptions: StripeCheckoutPaymentElementOptions = {
-  layout: "tabs",
-  wallets: { applePay: "never", googlePay: "never", link: "never" },
-  fields: { billingDetails: { address: { country: "never" } } },
-};
+function paymentOptions(testCheckout: boolean): StripeCheckoutPaymentElementOptions {
+  // Keep wallet visibility unchanged for live sessions while the preview is tested.
+  const walletVisibility = testCheckout ? "auto" : "never";
+  return {
+    layout: "tabs",
+    wallets: { applePay: walletVisibility, googlePay: walletVisibility, link: "never" },
+    fields: { billingDetails: { address: { country: "never" } } },
+  };
+}
 
 export function CheckoutCartUpdateError({ error, onRetry }: {
   error?: string;
@@ -278,7 +282,7 @@ function CheckoutForm({
           <form aria-busy={isBusy || cartUpdating} onSubmit={pay}>
             <div className="checkout-stripe-fields" inert={isBusy}>
               <PaymentElement
-                options={cardPaymentOptions}
+                options={paymentOptions(testCheckout)}
                 onLoadError={() => setFieldError("Couldn’t load payment fields. Retry checkout from the order summary.")}
               />
             </div>
