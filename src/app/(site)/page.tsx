@@ -79,14 +79,14 @@ export default function HomePage() {
           <div className="wrap">
             <div className="eyebrow">Where to buy</div>
             <h2>Holiday Cheer Market at North Hill Centre</h2>
-            <p>
-              <strong className="text-white">When</strong><br />
+            <p className="market-date">
+              <strong>When</strong>
               <time dateTime="2026-12-19">Saturday, December 19, 2026</time>
             </p>
             <MarketHours />
             <p className="market-venue">
-              <strong>Where</strong><br />
-              1632 14 Avenue NW, Calgary, AB T2N 1M7
+              <strong>Where</strong>
+              <span>1632 14 Avenue NW, Calgary, AB T2N 1M7</span>
             </p>
           </div>
         </section>

@@ -299,11 +299,27 @@ p {
 }
 
 .where .eyebrow {
-  @apply text-[#e9b46d];
+  @apply text-sm text-[#e9b46d];
 }
 
 .where h2 {
   @apply mt-3 mb-2 text-[clamp(32px,7vw,47px)] leading-[1.12];
+}
+
+.where p {
+  @apply grid justify-items-center gap-1 text-center text-lg leading-snug text-[#f3e6d2] sm:text-xl;
+}
+
+.where strong {
+  @apply text-lg text-white;
+}
+
+.market-date {
+  @apply mt-6 mb-0;
+}
+
+.market-date time, .market-hours span {
+  @apply text-xl font-semibold text-[#f3e6d2] sm:text-2xl;
 }
 
 .market-hours {
@@ -315,16 +331,8 @@ p {
   @apply grid grid-rows-[1fr_auto] gap-1 rounded-2xl border border-[#e9b46d]/25 bg-white/5 px-4 py-8;
 }
 
-.where p, .market-hours span {
-  @apply text-[#f3e6d2];
-}
-
 .market-venue {
   @apply mt-7;
-}
-
-.market-venue strong {
-  @apply text-white;
 }
 
 .footer {
