@@ -78,15 +78,15 @@ export default function HomePage() {
         <section className="section where" id="where">
           <div className="wrap">
             <div className="eyebrow">Where to buy</div>
-            <h2>FACE Winter Market 2026</h2>
+            <h2>Holiday Cheer Market at North Hill Centre</h2>
             <p>
               <strong className="text-white">When</strong><br />
-              <time dateTime="2026-12-13">Sun, Dec 13, 2026</time>
+              <time dateTime="2026-12-19">Saturday, December 19, 2026</time>
             </p>
             <MarketHours />
             <p className="market-venue">
               <strong>Where</strong><br />
-              #140, 6046 12th Street SE · Calgary
+              1632 14 Avenue NW, Calgary, AB T2N 1M7
             </p>
           </div>
         </section>
