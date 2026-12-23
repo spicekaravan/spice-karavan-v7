@@ -316,11 +316,11 @@ function CheckoutForm({
             </div>
             <div aria-live="polite" className="checkout-delivery-totals">
               <dl className="checkout-summary-charges">
-                <div><dt>Subtotal</dt><dd>{formatPrice(subtotalCents)}</dd></div>
+                {(shippingCents !== null || discountCents > 0) && <div><dt>Subtotal</dt><dd>{formatPrice(subtotalCents)}</dd></div>}
                 {discountCents > 0 && <div><dt>Discount</dt><dd>−{formatPrice(discountCents)}</dd></div>}
                 <div><dt>Shipping</dt><dd>{shippingCents === null ? "Enter your province" : shippingCents === 0 ? "Free" : formatPrice(shippingCents)}</dd></div>
               </dl>
-              <div className="checkout-total"><span>{shippingCents === null ? "Total before shipping" : "Total"}</span><strong>{totalLabel}</strong></div>
+              <div className="checkout-total"><span>{shippingCents !== null ? "Total" : discountCents > 0 ? "Subtotal after discounts" : "Subtotal"}</span><strong>{totalLabel}</strong></div>
             </div>
             <button className="btn checkout-continue" disabled={!canContinue} type="submit">
               {cartUpdating && delivery.details ? "Updating shipping…" : "Continue to payment"}

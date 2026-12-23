@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { loadStripe } from "@stripe/stripe-js/pure";
 import type { Cart, getCartLines } from "@/data/cart";
-import { checkoutShipping, getDiscountedSubtotal, getShippingCents, sameShippingDetails } from "@/data/checkout-shipping";
+import { getDiscountedSubtotal, getShippingCents, sameShippingDetails } from "@/data/checkout-shipping";
 import { formatPrice } from "./cart-store";
 import {
   CheckoutCartUpdateError, EmbeddedCheckout, type CheckoutCartUpdate,
@@ -162,7 +162,7 @@ export function CheckoutSummary({ cart, lines, subtotalCents, discountCents, onD
               ))}
             </ul>
             <dl className="checkout-summary-charges">
-              <div><dt>Subtotal</dt><dd>{formatPrice(subtotalCents)}</dd></div>
+              {(totalCents !== null || discountCents > 0) && <div><dt>Subtotal</dt><dd>{formatPrice(subtotalCents)}</dd></div>}
               {discountCents > 0 && <div><dt>Discount</dt><dd>−{formatPrice(discountCents)}</dd></div>}
               <div>
                 <dt>Shipping</dt>
@@ -174,10 +174,9 @@ export function CheckoutSummary({ cart, lines, subtotalCents, discountCents, onD
               </div>
             </dl>
             <div className="checkout-total">
-              <span>{totalCents === null ? "Total before shipping" : "Total"}</span>
+              <span>{totalCents !== null ? "Total" : discountCents > 0 ? "Subtotal after discounts" : "Subtotal"}</span>
               <strong>{formatPrice(totalCents ?? discountedCents)}</strong>
             </div>
-            <p className="checkout-test-note">{formatPrice(checkoutShipping.albertaCents)} in Alberta · {formatPrice(checkoutShipping.canadaCents)} in the rest of Canada · Free shipping on orders of {formatPrice(checkoutShipping.freeThresholdCents)} or more after discounts. No minimum order.</p>
             {step === "summary" && !error && <CheckoutCartUpdateError
               error={cartUpdateError}
               onRetry={retryCartUpdate}
