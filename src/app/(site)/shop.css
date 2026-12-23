@@ -362,6 +362,36 @@ html:has(.checkout-cart-header) {
   @apply m-0 text-[25px] leading-tight;
 }
 
+.checkout-shipping-progress {
+  @apply my-[18px] rounded-2xl bg-[color:var(--sand)] p-[15px] text-[14px];
+}
+
+.checkout-shipping-progress p {
+  @apply mb-2 mt-0 leading-snug;
+}
+
+.checkout-shipping-progress progress {
+  @apply block h-2.5 w-full overflow-hidden rounded-full;
+  appearance: none;
+  background: var(--line);
+  accent-color: var(--wine);
+}
+
+.checkout-shipping-progress progress::-webkit-progress-bar {
+  border-radius: 999px;
+  background: var(--line);
+}
+
+.checkout-shipping-progress progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: var(--wine);
+}
+
+.checkout-shipping-progress progress::-moz-progress-bar {
+  border-radius: 999px;
+  background: var(--wine);
+}
+
 .checkout-summary h2 {
   @apply pb-[14px];
   border-bottom: 1px solid #fff8ed40;

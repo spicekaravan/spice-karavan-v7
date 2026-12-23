@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { checkoutShipping } from "@/data/checkout-shipping";
 import { useCart } from "./cart-store";
 
 export function SiteHeader({ variant }: { variant: "home" | "library" | "recipe" | "inspiration" | "checkout" }) {
@@ -12,6 +13,7 @@ export function SiteHeader({ variant }: { variant: "home" | "library" | "recipe"
 
   return (
     <>
+      <div className="announce">{checkoutShipping.announcement}</div>
       <header className="wrap nav">
         <a className="brand" href={home}>
           <img className="brand-logo" src="/assets/spice-karavan-camel.svg" width={750} height={591} alt="" />

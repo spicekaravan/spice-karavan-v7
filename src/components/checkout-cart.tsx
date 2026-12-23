@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { getCartLines } from "@/data/cart";
+import { checkoutShipping, getDiscountedSubtotal } from "@/data/checkout-shipping";
 import { formatPrice, setCartQuantity, useCart } from "./cart-store";
 import { CheckoutSummary } from "./checkout-summary";
 import { QuantityPicker } from "./quantity-picker";
@@ -13,8 +14,12 @@ export function CheckoutCart({ children, sandboxEnabled, publishableKey }: {
 }) {
   const { cart, count, ready } = useCart();
   const [checkoutBusy, setCheckoutBusy] = useState(false);
+  const [discount, setDiscount] = useState<{ cartSnapshot: string; cents: number }>();
   const lines = getCartLines(cart);
   const totalCents = lines.reduce((sum, line) => sum + line.lineTotalCents, 0);
+  const discountCents = discount?.cartSnapshot === JSON.stringify(cart) ? discount.cents : 0;
+  const discountedCents = getDiscountedSubtotal(totalCents, discountCents);
+  const remainingCents = Math.max(0, checkoutShipping.freeThresholdCents - discountedCents);
 
   if (!ready) {
     return (
@@ -43,6 +48,15 @@ export function CheckoutCart({ children, sandboxEnabled, publishableKey }: {
             <h2 id="cart-title">Your cart</h2>
             <span className="muted">{count} {count === 1 ? "item" : "items"}</span>
           </header>
+        </div>
+        <div className="checkout-shipping-progress">
+          <p aria-live="polite">
+            {remainingCents > 0
+              ? <>You&apos;re <strong>{formatPrice(remainingCents)}</strong> away from free shipping.</>
+              : <strong>Your order qualifies for free shipping!</strong>}
+          </p>
+          <progress aria-label="Progress toward free shipping" max={checkoutShipping.freeThresholdCents}
+            value={Math.min(discountedCents, checkoutShipping.freeThresholdCents)} />
         </div>
         <ul className="checkout-items">
           {lines.map(line => (
@@ -84,6 +98,8 @@ export function CheckoutCart({ children, sandboxEnabled, publishableKey }: {
         cart={cart}
         lines={lines}
         subtotalCents={totalCents}
+        discountCents={discountCents}
+        onDiscountChange={setDiscount}
         sandboxEnabled={sandboxEnabled}
         publishableKey={publishableKey}
         isBusy={checkoutBusy}

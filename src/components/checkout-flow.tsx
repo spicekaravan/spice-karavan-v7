@@ -3,19 +3,23 @@ import {
   CheckoutElementsProvider, ContactDetailsElement, PaymentElement,
   ShippingAddressElement, useCheckoutElements,
 } from "@stripe/react-stripe-js/checkout";
-import type { Stripe, StripeCheckoutElementsOptions, StripeCheckoutPaymentElementOptions } from "@stripe/stripe-js";
+import type { Stripe, StripeCheckoutElementsOptions, StripeCheckoutPaymentElementOptions, StripeCheckoutSession } from "@stripe/stripe-js";
 import { getCartLines, type Cart } from "@/data/cart";
-import { checkoutShipping as shipping } from "@/data/checkout-shipping";
+import {
+  checkoutShipping as shipping, getCanadianProvince, getDiscountedSubtotal, getShippingCents, sameShippingDetails,
+  validateShippingDetails, type CanadianProvince, type ShippingDetails,
+} from "@/data/checkout-shipping";
 import { formatPrice, pendingCheckoutKey } from "./cart-store";
 
 export type CheckoutSession = {
   id: string;
   clientSecret: string;
-  cartSnapshot: string;
+  snapshot: string;
   stripe: Stripe;
 };
 
 export type CheckoutStep = "summary" | "delivery" | "payment";
+export type CheckoutDelivery = { province: CanadianProvince | null; details: ShippingDetails | null };
 export type CheckoutReadiness = { id: string; error?: string };
 export type CheckoutCartUpdate = { id: string; snapshot: string } & (
   { status: "pending" | "updating" | "synced" } | { status: "error"; message: string }
@@ -27,6 +31,11 @@ type Props = {
   setStep: (step: CheckoutStep) => void;
   subtotalCents: number;
   cartSnapshot: string;
+  checkoutSnapshot: string;
+  delivery: CheckoutDelivery;
+  onDeliveryChange: (delivery: CheckoutDelivery) => void;
+  discountCents: number;
+  onDiscountChange: (discount: { cartSnapshot: string; cents: number }) => void;
   cartUpdating: boolean;
   shouldUpdateCart: boolean;
   cartUpdateError?: string;
@@ -76,36 +85,50 @@ export function CheckoutCartUpdateError({ error, onRetry }: {
   return (
     <div>
       <p className="checkout-field-error" role="alert">{error}</p>
-      <button className="checkout-back" type="button" onClick={onRetry}>Retry cart update</button>
+      <button className="checkout-back" type="button" onClick={onRetry}>Retry checkout update</button>
     </div>
   );
 }
 
 export function EmbeddedCheckout(props: Props) {
   const { stripe, clientSecret } = props.session;
+  const initialAddress = useRef(props.delivery.details);
   return (
     <CheckoutElementsProvider stripe={stripe} options={{
       clientSecret,
       elementsOptions: stripeAppearance,
-      defaultValues: { billingAddress: { address: { country: shipping.countryCode } } },
+      defaultValues: { billingAddress: { address: { country: shipping.countryCode } }, shippingAddress: initialAddress.current ?? undefined },
     }}>
       <CheckoutForm {...props} />
     </CheckoutElementsProvider>
   );
 }
 
+function shippingMatches(checkout: StripeCheckoutSession, details: ShippingDetails | null) {
+  const address = validateShippingDetails(checkout.shippingAddress);
+  if (!address || (details && !sameShippingDetails(details, address))) return false;
+  const cents = getShippingCents(checkout.total.subtotal.minorUnitsAmount,
+    Math.abs(checkout.total.discount.minorUnitsAmount), address.address.state);
+  return cents !== null && checkout.currency.toLowerCase() === "cad" && checkout.minorUnitsAmountDivisor === 100 &&
+    checkout.shippingOptions.length === 1 && checkout.shippingOptions[0].minorUnitsAmount === cents &&
+    checkout.shipping?.shippingOption.id === checkout.shippingOptions[0].id && checkout.shipping.shippingOption.minorUnitsAmount === cents &&
+    checkout.total.shippingRate.minorUnitsAmount === cents;
+}
+
 function CheckoutForm({
-  session, step, setStep, subtotalCents, cartSnapshot, cartUpdating, shouldUpdateCart, cartUpdateError,
+  session, step, setStep, subtotalCents, cartSnapshot, checkoutSnapshot, delivery, onDeliveryChange,
+  discountCents, onDiscountChange, cartUpdating, shouldUpdateCart, cartUpdateError,
   onCartUpdate, onRetryCartUpdate, isBusy, setBusy, onReadiness,
 }: Props) {
   const checkoutState = useCheckoutElements();
   const checkout = checkoutState.type === "success" ? checkoutState.checkout : undefined;
   const sessionOpen = checkout?.status.type === "open";
   const runServerUpdate = checkout?.runServerUpdate;
+  const updateShippingOption = checkout?.updateShippingOption;
   const [emailReady, setEmailReady] = useState(false);
   const [addressReady, setAddressReady] = useState(false);
   const [emailComplete, setEmailComplete] = useState(false);
-  const [addressComplete, setAddressComplete] = useState(false);
+  const [addressError, setAddressError] = useState("");
   const [fieldError, setFieldError] = useState("");
   const [paymentError, setPaymentError] = useState("");
   const confirming = useRef(false);
@@ -142,7 +165,7 @@ function CheckoutForm({
     if (!sessionOpen || !runServerUpdate || !shouldUpdateCart || isBusy || cartSnapshot === "{}") return;
 
     const scheduled = window.setTimeout(async () => {
-      const update = { id: session.id, snapshot: cartSnapshot };
+      const update = { id: session.id, snapshot: checkoutSnapshot };
       onCartUpdate({ ...update, status: "updating" });
       setPaymentError("");
       let message = "Couldn’t update your total. Please try again.";
@@ -152,7 +175,7 @@ function CheckoutForm({
         const response = await fetch("/api/checkout/session/", {
           method: "PATCH",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.clientSecret}` },
-          body: JSON.stringify({ sessionId: session.id, cart: JSON.parse(cartSnapshot), attempt: crypto.randomUUID() }),
+          body: JSON.stringify({ ...JSON.parse(checkoutSnapshot), sessionId: session.id, attempt: crypto.randomUUID() }),
           signal: AbortSignal.timeout(25_000),
         });
         if (!response.ok) {
@@ -168,12 +191,26 @@ function CheckoutForm({
         if (!request || result.type !== "success") throw new Error(message);
 
         const expectedLines = getCartLines(JSON.parse(cartSnapshot) as Cart);
-        const { lineItems } = result.session;
+        let updated = result.session;
+        const { lineItems } = updated;
         const matchesCart = lineItems.length === expectedLines.length && expectedLines.every(line => (
           lineItems.some(item => item.name === `${line.name} · ${line.grams} g` &&
             item.quantity === line.quantity && item.unitAmount.minorUnitsAmount === line.priceCents)
         ));
         if (!matchesCart) throw new Error(message);
+
+        if (updated.shippingAddress) {
+          if (updated.shippingOptions.length === 1 && !updated.shipping && updateShippingOption) {
+            const selected = await updateShippingOption(updated.shippingOptions[0].id);
+            if (selected.type !== "success") throw new Error(message);
+            updated = selected.session;
+          }
+          if (!shippingMatches(updated, delivery.details)) throw new Error(message);
+        } else if (delivery.details) {
+          throw new Error(message);
+        }
+
+        if (mounted.current) onDiscountChange({ cartSnapshot, cents: Math.abs(updated.total.discount.minorUnitsAmount) });
 
         if (mounted.current) onCartUpdate({ ...update, status: "synced" });
       } catch {
@@ -184,13 +221,24 @@ function CheckoutForm({
     }, 180);
 
     return () => window.clearTimeout(scheduled);
-  }, [cartSnapshot, isBusy, onCartUpdate, runServerUpdate, session, sessionOpen, shouldUpdateCart]);
+  }, [cartSnapshot, checkoutSnapshot, delivery.details, isBusy, onCartUpdate, onDiscountChange,
+    runServerUpdate, updateShippingOption, session, sessionOpen, shouldUpdateCart]);
 
-  const totalCents = checkout?.shipping ? checkout.total.total.minorUnitsAmount
-    : (checkout?.total.subtotal.minorUnitsAmount ?? 0) + shipping.cents;
-  const canContinue = sessionOpen && emailComplete && addressComplete && !loadError && !isBusy;
-  const canPay = canContinue && checkout?.canConfirm && !cartUpdating && !cartUpdateError &&
-    checkout.total.subtotal.minorUnitsAmount === subtotalCents;
+  const stripeSubtotal = checkout?.total.subtotal.minorUnitsAmount;
+  const stripeDiscount = checkout?.total.discount.minorUnitsAmount;
+  useEffect(() => {
+    if (stripeSubtotal === subtotalCents && stripeDiscount !== undefined && !cartUpdating && !cartUpdateError) {
+      onDiscountChange({ cartSnapshot, cents: Math.abs(stripeDiscount) });
+    }
+  }, [stripeSubtotal, subtotalCents, stripeDiscount, cartUpdating, cartUpdateError, cartSnapshot, onDiscountChange]);
+
+  const shippingCents = getShippingCents(subtotalCents, discountCents, delivery.province);
+  const syncedShipping = !!(checkout && delivery.details && !cartUpdating && !cartUpdateError &&
+    stripeSubtotal === subtotalCents && shippingMatches(checkout, delivery.details));
+  const totalLabel = syncedShipping && checkout ? checkout.total.total.amount
+    : formatPrice(getDiscountedSubtotal(subtotalCents, discountCents) + (shippingCents ?? 0));
+  const canContinue = sessionOpen && emailComplete && syncedShipping && !loadError && !isBusy;
+  const canPay = canContinue && checkout?.canConfirm;
 
   function continueToPayment(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -252,16 +300,30 @@ function CheckoutForm({
                 onChange={({ complete }) => setEmailComplete(complete)}
                 onLoadError={() => setFieldError("Couldn’t load contact details. Retry checkout from the order summary.")}
               />
-              <div role="group" aria-label="Shipping address">
+              {step !== "payment" && <div role="group" aria-label="Shipping address">
                 <ShippingAddressElement
                   onReady={() => setAddressReady(true)}
-                  onChange={({ complete }) => setAddressComplete(complete)}
+                  onChange={({ complete, value }) => {
+                    const details = complete ? validateShippingDetails(value) : null;
+                    onDeliveryChange({ province: value.address.country === shipping.countryCode
+                      ? getCanadianProvince(value.address.state) : null, details });
+                    setAddressError(complete && !details ? "Enter a complete Canadian delivery address." : "");
+                  }}
                   onLoadError={() => setFieldError("Couldn’t load the shipping address. Retry checkout from the order summary.")}
                 />
-              </div>
+                {addressError && <p className="checkout-field-error" role="alert">{addressError}</p>}
+              </div>}
+            </div>
+            <div aria-live="polite" className="checkout-delivery-totals">
+              <dl className="checkout-summary-charges">
+                <div><dt>Subtotal</dt><dd>{formatPrice(subtotalCents)}</dd></div>
+                {discountCents > 0 && <div><dt>Discount</dt><dd>−{formatPrice(discountCents)}</dd></div>}
+                <div><dt>Shipping</dt><dd>{shippingCents === null ? "Enter your province" : shippingCents === 0 ? "Free" : formatPrice(shippingCents)}</dd></div>
+              </dl>
+              <div className="checkout-total"><span>{shippingCents === null ? "Total before shipping" : "Total"}</span><strong>{totalLabel}</strong></div>
             </div>
             <button className="btn checkout-continue" disabled={!canContinue} type="submit">
-              Continue to payment
+              {cartUpdating && delivery.details ? "Updating shipping…" : "Continue to payment"}
             </button>
           </form>
         )}
@@ -282,9 +344,14 @@ function CheckoutForm({
                 onLoadError={() => setFieldError("Couldn’t load payment fields. Retry checkout from the order summary.")}
               />
             </div>
+            <dl className="checkout-summary-charges">
+              <div><dt>Subtotal</dt><dd>{formatPrice(subtotalCents)}</dd></div>
+              {discountCents > 0 && <div><dt>Discount</dt><dd>−{formatPrice(discountCents)}</dd></div>}
+              <div><dt>Shipping</dt><dd>{shippingCents === null ? "Pending" : shippingCents === 0 ? "Free" : formatPrice(shippingCents)}</dd></div>
+            </dl>
             <div className="checkout-total">
               <span>Total</span>
-              <strong>{formatPrice(totalCents)}</strong>
+              <strong>{totalLabel}</strong>
             </div>
             {step === "payment" && cartUpdateFailure}
             <button className="btn checkout-continue" disabled={!canPay} type="submit">

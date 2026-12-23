@@ -1,17 +1,19 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { loadStripe } from "@stripe/stripe-js/pure";
 import type { Cart, getCartLines } from "@/data/cart";
-import { checkoutShipping } from "@/data/checkout-shipping";
+import { checkoutShipping, getDiscountedSubtotal, getShippingCents, sameShippingDetails } from "@/data/checkout-shipping";
 import { formatPrice } from "./cart-store";
 import {
   CheckoutCartUpdateError, EmbeddedCheckout, type CheckoutCartUpdate,
-  type CheckoutReadiness, type CheckoutSession, type CheckoutStep,
+  type CheckoutReadiness, type CheckoutSession, type CheckoutStep, type CheckoutDelivery,
 } from "./checkout-flow";
 
 type Props = {
   cart: Cart;
   lines: ReturnType<typeof getCartLines>;
   subtotalCents: number;
+  discountCents: number;
+  onDiscountChange: (discount: { cartSnapshot: string; cents: number }) => void;
   sandboxEnabled: boolean;
   publishableKey?: string;
   isBusy: boolean;
@@ -24,16 +26,22 @@ type Preparation = { cartSnapshot: string; retry: number } & ({ session: Checkou
 const steps = { summary: 0, delivery: 1, payment: 2 };
 const preparationError = "Couldn’t prepare checkout. Please try again.";
 
-export function CheckoutSummary({ cart, lines, subtotalCents, sandboxEnabled, publishableKey, isBusy, setBusy }: Props) {
+export function CheckoutSummary({ cart, lines, subtotalCents, discountCents, onDiscountChange, sandboxEnabled, publishableKey, isBusy, setBusy }: Props) {
   const [step, setStep] = useState<CheckoutStep>("summary");
   const [preparation, setPreparation] = useState<Preparation>();
   const [readiness, setReadiness] = useState<CheckoutReadiness>();
   const [cartUpdate, setCartUpdate] = useState<CheckoutCartUpdate>();
+  const [delivery, setDelivery] = useState<CheckoutDelivery>({ province: null, details: null });
+  const updateDelivery = useCallback((next: CheckoutDelivery) => {
+    setDelivery(previous => previous.province === next.province && sameShippingDetails(previous.details, next.details)
+      ? previous : next);
+  }, []);
   const [retry, setRetry] = useState(0);
   const lastAttempt = useRef<{ cartSnapshot: string; id: string } | null>(null);
   const previousStep = useRef(step);
   const viewportRef = useRef<HTMLDivElement>(null);
   const cartSnapshot = JSON.stringify(cart);
+  const checkoutSnapshot = JSON.stringify({ cart, shippingDetails: delivery.details });
   const currentPreparation = preparation?.retry === retry ? preparation : undefined;
   const session = currentPreparation && "session" in currentPreparation ? currentPreparation.session : undefined;
   const currentReadiness = readiness && readiness.id === session?.id ? readiness : undefined;
@@ -45,13 +53,13 @@ export function CheckoutSummary({ cart, lines, subtotalCents, sandboxEnabled, pu
   const currentCartUpdate = cartUpdate?.id === session?.id ? cartUpdate : undefined;
   const appliedCart = currentCartUpdate
     ? currentCartUpdate.status === "synced" ? currentCartUpdate.snapshot : undefined
-    : session?.cartSnapshot;
-  const cartUpdateError = currentCartUpdate?.status === "error" && currentCartUpdate.snapshot === cartSnapshot
+    : session?.snapshot;
+  const cartUpdateError = currentCartUpdate?.status === "error" && currentCartUpdate.snapshot === checkoutSnapshot
     ? currentCartUpdate.message : undefined;
-  const cartUpdating = Boolean(session && appliedCart !== cartSnapshot && !cartUpdateError);
+  const cartUpdating = Boolean(session && appliedCart !== checkoutSnapshot && !cartUpdateError);
 
   function retryCartUpdate() {
-    if (session) setCartUpdate({ id: session.id, snapshot: cartSnapshot, status: "pending" });
+    if (session) setCartUpdate({ id: session.id, snapshot: checkoutSnapshot, status: "pending" });
   }
 
   useEffect(() => {
@@ -89,7 +97,8 @@ export function CheckoutSummary({ cart, lines, subtotalCents, sandboxEnabled, pu
         lastAttempt.current = null;
         setPreparation({
           ...preparationKey,
-          session: { id: result.id, clientSecret: result.clientSecret, stripe, cartSnapshot },
+          session: { id: result.id, clientSecret: result.clientSecret, stripe,
+            snapshot: JSON.stringify({ cart: JSON.parse(cartSnapshot), shippingDetails: null }) },
         });
       } catch {
         if (!controller.signal.aborted) setPreparation({ ...preparationKey, error: preparationError });
@@ -134,7 +143,9 @@ export function CheckoutSummary({ cart, lines, subtotalCents, sandboxEnabled, pu
 
   const preparing = Boolean(publishableKey && !error && !currentReadiness);
   const taxCents = 0;
-  const totalCents = subtotalCents + checkoutShipping.cents + taxCents;
+  const shippingCents = getShippingCents(subtotalCents, discountCents, delivery.province);
+  const discountedCents = getDiscountedSubtotal(subtotalCents, discountCents);
+  const totalCents = shippingCents === null ? null : discountedCents + shippingCents + taxCents;
   const startLabel = sandboxEnabled ? "Start test checkout" : "Start checkout";
   return (
     <section className={`checkout-summary${step === "summary" ? "" : " checkout-summary-active"}`} aria-labelledby={`checkout-${step}-title`}>
@@ -151,9 +162,11 @@ export function CheckoutSummary({ cart, lines, subtotalCents, sandboxEnabled, pu
               ))}
             </ul>
             <dl className="checkout-summary-charges">
+              <div><dt>Subtotal</dt><dd>{formatPrice(subtotalCents)}</dd></div>
+              {discountCents > 0 && <div><dt>Discount</dt><dd>−{formatPrice(discountCents)}</dd></div>}
               <div>
                 <dt>Shipping</dt>
-                <dd>{formatPrice(checkoutShipping.cents)}</dd>
+                <dd>{shippingCents === null ? "Calculated at delivery" : shippingCents === 0 ? "Free" : formatPrice(shippingCents)}</dd>
               </div>
               <div>
                 <dt>Tax</dt>
@@ -161,9 +174,10 @@ export function CheckoutSummary({ cart, lines, subtotalCents, sandboxEnabled, pu
               </div>
             </dl>
             <div className="checkout-total">
-              <span>Total</span>
-              <strong>{formatPrice(totalCents)}</strong>
+              <span>{totalCents === null ? "Total before shipping" : "Total"}</span>
+              <strong>{formatPrice(totalCents ?? discountedCents)}</strong>
             </div>
+            <p className="checkout-test-note">{formatPrice(checkoutShipping.albertaCents)} in Alberta · {formatPrice(checkoutShipping.canadaCents)} in the rest of Canada · Free shipping on orders of {formatPrice(checkoutShipping.freeThresholdCents)} or more after discounts. No minimum order.</p>
             {step === "summary" && !error && <CheckoutCartUpdateError
               error={cartUpdateError}
               onRetry={retryCartUpdate}
@@ -190,6 +204,11 @@ export function CheckoutSummary({ cart, lines, subtotalCents, sandboxEnabled, pu
               setStep={setStep}
               subtotalCents={subtotalCents}
               cartSnapshot={cartSnapshot}
+              checkoutSnapshot={checkoutSnapshot}
+              delivery={delivery}
+              onDeliveryChange={updateDelivery}
+              discountCents={discountCents}
+              onDiscountChange={onDiscountChange}
               cartUpdating={cartUpdating}
               shouldUpdateCart={cartUpdating && currentCartUpdate?.status !== "updating"}
               cartUpdateError={cartUpdateError}

@@ -1,6 +1,7 @@
 import {
   checkoutEnvironment, getCheckoutWebhookSecret, getStripeCheckout, isLiveCheckout, isStoreOrder,
 } from "@/lib/stripe-checkout";
+import { hasCorrectPaidShipping } from "@/lib/stripe-shipping";
 
 export async function POST(request: Request) {
   const stripe = getStripeCheckout();
@@ -28,8 +29,9 @@ export async function POST(request: Request) {
   try {
     // The Checkout Session is the order record in the Stripe Dashboard.
     const statusKey = isLiveCheckout ? "order_status" : "sandbox_order";
+    const status = hasCorrectPaidShipping(session) ? "confirmed" : "shipping_review";
     await stripe.checkout.sessions.update(session.id, {
-      metadata: { [statusKey]: "confirmed" },
+      metadata: { [statusKey]: status },
     }, { idempotencyKey: `confirm-${checkoutEnvironment}-order-${session.id}` });
     return new Response(null, { status: 204 });
   } catch (cause) {

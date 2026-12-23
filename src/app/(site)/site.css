@@ -504,8 +504,8 @@ body {
 
 .announce {
   @apply bg-[#422016];
-  padding: 8px 12px;
-  @apply text-[10px] tracking-[.16em];
+  padding: 10px 12px;
+  @apply text-[13px] font-semibold tracking-[.04em];
 }
 
 .nav {
@@ -928,7 +928,7 @@ img {
 
 @media (max-width:600px) {
   .announce {
-    @apply text-[9px] tracking-[.08em];
+    @apply text-[12px] tracking-normal;
     padding: 9px 12px;
   }
   .grid4, .recipe-grid {
