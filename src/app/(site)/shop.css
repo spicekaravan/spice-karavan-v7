@@ -544,8 +544,7 @@ html:has(.checkout-cart-header) {
 
 .checkout-step-viewport {
   margin: -6px;
-  overflow-x: clip;
-  overflow-y: visible;
+  overflow: clip;
 }
 
 .checkout-step-track {
@@ -592,13 +591,6 @@ html:has(.checkout-cart-header) {
 @media (width > 700px) {
   html:has(.checkout-cart-header) {
     --checkout-sticky-inset: 24px;
-  }
-
-  .checkout-summary:not(.checkout-summary-active) {
-    position: sticky;
-    top: var(--checkout-sticky-inset);
-    max-height: calc(100dvh - 2 * var(--checkout-sticky-inset));
-    overflow: auto;
   }
 }
 
