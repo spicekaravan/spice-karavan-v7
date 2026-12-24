@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { HomeRecipeSections } from "@/components/home-recipe-sections";
-import { MarketHours } from "@/components/market-hours";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 
@@ -78,16 +77,9 @@ export default function HomePage() {
         <section className="section where" id="where">
           <div className="wrap">
             <div className="eyebrow">Where to buy</div>
-            <h2>Holiday Cheer Market at North Hill Centre</h2>
-            <p className="market-date">
-              <strong>When</strong>
-              <time dateTime="2026-12-19">Saturday, December 19, 2026</time>
-            </p>
-            <MarketHours />
-            <p className="market-venue">
-              <strong>Where</strong>
-              <span>1632 14 Avenue NW, Calgary, AB T2N 1M7</span>
-            </p>
+            <h2>Coming soon to a location near you.</h2>
+            <p>We&apos;re bringing Spice Karavan to local markets and retail locations. In the meantime, shop our handcrafted spice blends online for delivery across Canada.</p>
+            <a className="btn" href="#blends">Shop online</a>
           </div>
         </section>
       </main>

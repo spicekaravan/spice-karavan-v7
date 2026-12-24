@@ -309,36 +309,21 @@ p {
 }
 
 .where h2 {
-  @apply mt-3 mb-2 text-[clamp(32px,7vw,47px)] leading-[1.12];
+  @apply mx-auto mt-3 mb-2 max-w-[800px] text-[clamp(32px,7vw,47px)] leading-[1.12];
 }
 
 .where p {
-  @apply grid justify-items-center gap-1 text-center text-lg leading-snug text-[#f3e6d2] sm:text-xl;
+  @apply mx-auto mt-4 mb-7 max-w-[58ch] text-lg leading-relaxed text-[#f3e6d2] sm:text-xl;
 }
 
-.where strong {
-  @apply text-lg text-white;
+.where .btn {
+  @apply bg-[#fff9ec] text-[color:var(--brown)];
+  border-color: #fff9ec;
 }
 
-.market-date {
-  @apply mt-6 mb-0;
-}
-
-.market-date time, .market-hours span {
-  @apply text-xl font-semibold text-[#f3e6d2] sm:text-2xl;
-}
-
-.market-hours {
-  @apply mx-auto mb-0 list-none p-0 sm:max-w-xs;
-  margin-block-start: calc(1.75rem + var(--market-intro-offset));
-}
-
-.market-hours li {
-  @apply grid grid-rows-[1fr_auto] gap-1 rounded-2xl border border-[#e9b46d]/25 bg-white/5 px-4 py-8;
-}
-
-.market-venue {
-  @apply mt-7;
+.where .btn:hover {
+  @apply bg-[#f7e5c7];
+  border-color: #f7e5c7;
 }
 
 .footer {
@@ -740,10 +725,7 @@ body {
 }
 
 .section.where {
-  --market-padding: clamp(96px, 10vw, 144px);
-  --market-intro-offset: clamp(24px, 3vw, 40px);
-  @apply bg-[#422016];
-  padding-block: calc(var(--market-padding) - var(--market-intro-offset)) var(--market-padding);
+  padding-block: clamp(64px, 8vw, 108px);
 }
 
 @media (max-width:640px) {
