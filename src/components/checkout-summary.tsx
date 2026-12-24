@@ -136,7 +136,8 @@ export function CheckoutSummary({ cart, lines, subtotalCents, discountCents, onD
       previousStep.current = step;
       const heading = slide.querySelector("h2");
       heading?.focus({ preventScroll: true });
-      if (heading && heading.getBoundingClientRect().top < 0) heading.scrollIntoView({ block: "start" });
+      const headerBottom = document.querySelector(".site-header")?.getBoundingClientRect().bottom ?? 0;
+      if (heading && heading.getBoundingClientRect().top < headerBottom) heading.scrollIntoView({ block: "start" });
     }
     return () => observer.disconnect();
   }, [step]);

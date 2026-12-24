@@ -8,6 +8,7 @@
   --brown: #422016;
   --gold: #C88B35;
   --sand: #F3E6D2;
+  --site-header-height: 84px;
 }
 
 * {
@@ -43,6 +44,11 @@ button, select, input {
   @apply text-[12px] tracking-[.12em];
 }
 
+.site-header {
+  @apply sticky top-0 z-20 bg-[color:var(--ivory)];
+  box-shadow: 0 1px 0 #eadfce;
+}
+
 .nav {
   @apply flex items-center justify-between gap-[22px];
   padding: 18px 0;
@@ -58,7 +64,7 @@ button, select, input {
 }
 
 .navlinks {
-  @apply flex gap-[26px] text-[13px] font-bold;
+  @apply flex items-center gap-[26px] text-[13px] font-bold;
 }
 
 .navlinks a:hover, .textlink:hover {
@@ -424,7 +430,7 @@ p {
   @apply inline-block text-[color:var(--wine)] text-[13px] font-bold;
 }
 
-.mobile-menu {
+.mobile-nav-actions {
   @apply hidden;
 }
 
@@ -441,22 +447,6 @@ p {
 }
 
 @media (max-width:640px) {
-  .nav {
-    @apply flex-wrap;
-  }
-  .mobile-menu {
-    @apply block;
-    background: none;
-    border: 0;
-    @apply text-[24px];
-  }
-  .navlinks {
-    @apply hidden w-full flex-col;
-    padding: 12px;
-  }
-  .navlinks.open {
-    @apply flex;
-  }
   .section {
     padding: 55px 0;
   }
@@ -475,7 +465,7 @@ p {
 }
 
 @media print {
-  .announce, .nav, .footer, .buttons, .controls, .back, .printbutton {
+  .announce, .site-header, .footer, .buttons, .controls, .back, .printbutton {
     display: none !important;
   }
   .recipe-page {
@@ -768,12 +758,13 @@ body {
 /* V5 — mobile-first finish; one visual language across devices */
 
 html {
-  @apply scroll-smooth scroll-pt-[85px];
+  @apply scroll-smooth;
+  scroll-padding-top: calc(var(--site-header-height) + 8px);
   scrollbar-gutter: stable;
 }
 
 body {
-  @apply overflow-x-hidden;
+  @apply overflow-x-clip;
 }
 
 img {
@@ -792,11 +783,19 @@ img {
 }
 
 .nav {
-  @apply min-h-[76px];
+  min-height: var(--site-header-height);
 }
 
 .navlinks a {
   @apply inline-flex items-center min-h-[44px];
+}
+
+.header-cart {
+  @apply inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-[color:var(--wine)] px-[14px] text-[13px] font-bold text-[#fff9ec] tabular-nums;
+}
+
+.navlinks .header-cart:hover, .header-cart:hover {
+  @apply bg-[#88180e] text-[#fff9ec];
 }
 
 .btn, .textlink, .back {
@@ -872,29 +871,37 @@ img {
   }
 }
 
-@media (max-width:760px) {
-  .wrap, .recipe-page {
-    padding-inline: var(--mobile-gutter);
+@media (max-width:850px) {
+  :root {
+    --site-header-height: 76px;
   }
-  .nav {
-    @apply relative flex-wrap gap-x-3 py-[12px];
+  .wrap.nav {
+    @apply flex-wrap gap-2 py-[12px];
+    padding-inline: clamp(12px, 4vw, 24px);
   }
   .brand {
-    @apply min-w-0 text-[clamp(19px,4vw,23px)];
-    max-width: calc(100% - 60px);
+    @apply min-w-0 flex-1;
+  }
+  .brand-logo {
+    width: clamp(30px, 10vw, 48px);
+    height: auto;
   }
   .brand-wordmark {
     @apply min-w-0 shrink;
   }
+  .mobile-nav-actions {
+    @apply flex shrink-0 items-center gap-2;
+  }
   .mobile-menu {
-    @apply inline-flex ml-auto;
+    @apply inline-flex bg-transparent text-[24px];
     border: 1px solid #eadfce;
-    @apply bg-transparent;
   }
   .navlinks {
-    @apply hidden flex-col gap-[0] w-full;
+    @apply hidden flex-col items-stretch gap-0 w-full;
     padding: 8px 0 10px;
     border-top: 1px solid #eadfce;
+    max-height: calc(100dvh - var(--site-header-height));
+    overflow-y: auto;
   }
   .navlinks.open {
     @apply flex;
@@ -902,6 +909,15 @@ img {
   .navlinks a {
     padding: 8px 4px;
     @apply text-[15px];
+  }
+  .navlinks .desktop-cart {
+    @apply hidden;
+  }
+}
+
+@media (max-width:760px) {
+  .wrap, .recipe-page {
+    padding-inline: var(--mobile-gutter);
   }
   .hero {
     @apply overflow-x-clip;

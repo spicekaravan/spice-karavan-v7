@@ -343,7 +343,7 @@ body:has(.blend-panel[open]) {
 
 .checkout-cart-header {
   @apply sticky z-10 pb-[12px];
-  top: var(--checkout-sticky-inset);
+  top: calc(var(--site-header-height) + var(--checkout-sticky-inset));
   background: var(--ivory);
   border-bottom: 1px solid var(--line);
   box-shadow: 0 calc(-1 * var(--checkout-sticky-inset)) 0 var(--ivory);
@@ -351,7 +351,7 @@ body:has(.blend-panel[open]) {
 
 html:has(.checkout-cart-header) {
   --checkout-sticky-inset: 0px;
-  scroll-padding-top: calc(116px + var(--checkout-sticky-inset));
+  scroll-padding-top: calc(var(--site-header-height) + 116px + var(--checkout-sticky-inset));
 }
 
 .checkout-cart-heading {
