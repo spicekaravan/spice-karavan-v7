@@ -60,6 +60,30 @@ export const shopBlends = [
     imageAlt: "Spice Karavan Heritage Golden Milk black resealable pouch with golden-yellow turmeric blend visible through the window",
     pouches: smallPouches,
   },
+  {
+    id: "kashmiri-lal-mirch",
+    name: "Authentic Kashmiri Lal Mirch",
+    description: "Hand roasted & ground.",
+    image: "/assets/kashmiri-lal-mirch-pouch.webp",
+    imageAlt: "Spice Karavan Authentic Kashmiri Lal Mirch black resealable pouch with hand-roasted ground red chilli visible through the window",
+    pouches: standardPouches,
+  },
+  {
+    id: "delhi-garam-masala",
+    name: "Delhi Garam Masala",
+    description: "A warm, aromatic blend for curries and finishing dishes.",
+    image: "/assets/delhi-garam-masala-pouch.webp",
+    imageAlt: "Spice Karavan Delhi Garam Masala black resealable pouch front mockup",
+    pouches: standardPouches,
+  },
+  {
+    id: "goan-vindaloo-masala",
+    name: "Goan Vindaloo Masala",
+    description: "Bold, tangy heat for traditional Goan-style curries.",
+    image: "/assets/goan-vindaloo-masala-pouch.webp",
+    imageAlt: "Spice Karavan Goan Vindaloo Masala black resealable pouch front mockup",
+    pouches: standardPouches,
+  },
 ] as const;
 
 export const blends = shopBlends;
