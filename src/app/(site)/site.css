@@ -1007,7 +1007,7 @@ img {
 }
 
 .blend-grid {
-  @apply grid grid-cols-3;
+  @apply grid grid-cols-4;
 }
 
 .blend-grid .product {
@@ -1038,6 +1038,12 @@ img {
 
 .blend-grid .product-body p {
   @apply mt-0 text-[13px] leading-[1.45];
+}
+
+@media (max-width:960px) {
+  .blend-grid {
+    @apply grid-cols-3;
+  }
 }
 
 @media (max-width:680px) {

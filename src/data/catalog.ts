@@ -84,6 +84,22 @@ export const shopBlends = [
     imageAlt: "Spice Karavan Goan Vindaloo Masala black resealable pouch front mockup",
     pouches: standardPouches,
   },
+  {
+    id: "bombay-mint-seasoning",
+    name: "Bombay Mint Seasoning",
+    description: "A savoury seasoning with a mellow mint finish.",
+    image: "/assets/bombay-mint-seasoning-pouch.webp",
+    imageAlt: "Spice Karavan Bombay Mint Seasoning pouch with sandy brown seasoning and muted green mint flecks",
+    pouches: standardPouches,
+  },
+  {
+    id: "ifc-indian-fried-chicken",
+    name: "IFC - Indian Fried Chicken",
+    description: "A savoury spice blend for Indian-style fried chicken.",
+    image: "/assets/ifc-indian-fried-chicken-pouch.webp",
+    imageAlt: "Spice Karavan IFC Indian Fried Chicken black resealable pouch front mockup",
+    pouches: standardPouches,
+  },
 ] as const;
 
 export const blends = shopBlends;
